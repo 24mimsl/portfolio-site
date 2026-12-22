@@ -130,6 +130,10 @@ main{max-width:var(--page-width);margin:0 auto;padding:clamp(28px,6vw,72px) clam
 .grid{grid-template-columns:1fr;gap:0}
 .work{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:1fr repeat(4,auto) 1fr;column-gap:clamp(28px,5vw,72px);padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
 .work:first-child{border-top:0;padding-top:0}
+.works-group{margin:clamp(48px,7vw,96px) calc(-1 * clamp(20px,3vw,40px)) 0;padding:clamp(28px,4vw,48px) clamp(20px,3vw,40px);background:#E2E2DE;border-radius:14px}
+.works-sub{margin:0 0 clamp(40px,5vw,64px);font-size:clamp(26px,3vw,38px);color:var(--accent)}
+.works-sub+.work{border-top:0;padding-top:0}
+.works-group .work{border-top-color:rgba(0,0,0,.12)}
 .work .thumb{grid-column:1;grid-row:1/-1;aspect-ratio:4/3}  /* image shape: wider (16/10) crops more, squarer (1/1) shows more */
 .work>h3{grid-column:2;grid-row:2;font-size:clamp(28px,3.2vw,40px);margin:0 0 6px}
 .work>.kind{grid-column:2;grid-row:3;font-size:15px;margin:0 0 12px}
@@ -613,6 +617,40 @@ body.studio-page .to-top:hover{background:#2E3327}
 .st-problem-text p{margin:0 0 14px;max-width:34em;color:var(--st-muted);line-height:1.6}
 .st-problem-text p:last-child{margin-bottom:0;color:var(--st-ink)}
 @media (max-width:760px){.st-problem{grid-template-columns:1fr}}
+.st-row.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st-row.n4 .st-frame{aspect-ratio:4/5}
+/* lists: text columns + callout */
+.st-lists-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.8fr);gap:clamp(28px,4vw,64px);align-items:start}
+.st-list-col h3,.st-callout h3{margin:0 0 18px;font:500 21px/1.2 var(--font-heading);letter-spacing:-.01em}
+.st-list-col ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.st-list-col li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--st-muted);line-height:1.55}
+.st-list-col li b{display:block;margin-bottom:3px;color:var(--st-ink);font-weight:600}
+.st-callout{padding:clamp(22px,2.6vw,34px);background:var(--st-sage-deep);color:#F2EEE6;border-radius:4px}
+.st-callout h3{color:#fff}
+.st-callout p{margin:0;line-height:1.6;color:rgba(242,238,230,.85)}
+/* split: images + numbered list */
+.st-split-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.st-split-grid.rev .st-split-media{order:2}
+.st-split-media{display:grid;gap:clamp(12px,1.8vw,24px)}
+.st-split-media.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-split-media.n2 .st-frame{aspect-ratio:3/4}
+.st-split-list ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.st-split-list li{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.st-split-list .n{flex:none;width:2ch;font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--st-sage);padding-top:2px}
+/* table (bill of materials) */
+.st-tablebox{overflow-x:auto}
+.st-table{width:100%;border-collapse:collapse;font-size:15px}
+.st-table caption{text-align:left;margin-bottom:14px;font:600 12px/1.2 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--st-muted)}
+.st-table th{text-align:left;padding:12px 14px;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--st-muted);border-bottom:1px solid var(--st-ink)}
+.st-table td{padding:13px 14px;border-bottom:1px solid var(--line)}
+.st-table th:nth-child(n+2),.st-table td:nth-child(n+2){text-align:right;white-space:nowrap}
+.st-table tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--st-ink);font-size:17px}
+@media (max-width:760px){
+  .st-lists-grid,.st-split-grid{grid-template-columns:1fr}
+  .st-split-grid.rev .st-split-media{order:0}
+  .st-row.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-table{font-size:13.5px}.st-table th,.st-table td{padding:10px 8px}
+}
 .st-gal-group{margin-top:clamp(72px,10vw,150px);padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--line)}
 .st-gal-title{margin:0;font:400 clamp(26px,2.8vw,38px)/1.08 var(--font-heading);letter-spacing:-.03em}
 .st-row.n3 .st-frame{aspect-ratio:4/5}
@@ -678,3 +716,41 @@ dialog.st-lightbox::backdrop{background:rgba(22,24,20,.88)}
   .st-closing-img .st-frame{height:auto;aspect-ratio:1598/1792}
   .st-refl-body p,.st-reflection .st-next a{grid-column:1/-1}
 }
+
+/* ----- Nomia Pack: puffy, outdoorsy headings (Fraunces with its "soft" axis turned all the way up) ----- */
+.studio[data-theme="nomia"]{--nomia-font:"Fraunces",Georgia,serif}
+.studio[data-theme="nomia"] .st-title,
+.studio[data-theme="nomia"] h2,
+.studio[data-theme="nomia"] h3,
+.studio[data-theme="nomia"] .st-sub,
+.studio[data-theme="nomia"] .st-next b{font-family:var(--nomia-font);font-variation-settings:"SOFT" 100,"WONK" 1;font-optical-sizing:auto}
+.studio[data-theme="nomia"] .st-title{font-weight:800;letter-spacing:-.035em;line-height:.88}
+.studio[data-theme="nomia"] h2{font-weight:700;letter-spacing:-.025em}
+.studio[data-theme="nomia"] h3,
+.studio[data-theme="nomia"] .st-sub{font-weight:600;letter-spacing:-.01em}
+
+/* ----- moodboard as a collage (collage: true) - photos overlap like prints pinned to a board ----- */
+.st-mood.st-collage{grid-auto-rows:clamp(30px,4.2vw,62px);gap:0;padding:clamp(8px,2vw,24px) 0}
+.st-collage .st-img{position:relative;margin:0;align-self:stretch;min-height:0;display:flex;flex-direction:column;padding:clamp(5px,.6vw,9px);background:#FBF9F4;box-shadow:0 1px 2px rgba(40,32,20,.12),0 14px 30px -12px rgba(40,32,20,.35);transform:rotate(var(--tilt,0deg));transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.st-collage .st-img:hover{transform:rotate(0deg) scale(1.02);z-index:9 !important;box-shadow:0 2px 4px rgba(40,32,20,.14),0 24px 44px -14px rgba(40,32,20,.45)}
+.st-collage .st-frame{aspect-ratio:auto !important;flex:1;min-height:0;height:auto}
+.st-collage figcaption{display:none}
+@media (max-width:760px){
+  .st-mood.st-collage{grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:14px}
+  .st-collage .st-img{grid-column:auto !important;grid-row:auto !important;transform:none}
+  .st-collage .st-frame{aspect-ratio:4/5 !important;height:auto}
+}
+
+/* status badge under the hero label (hero.note in content.js) */
+.st-note{display:inline-flex;align-items:center;gap:10px;margin:clamp(14px,1.8vw,22px) 0 0;padding:8px 16px 8px 12px;border:1px solid var(--st-line);border-radius:999px;background:#E9E4D8;font:500 14px/1.3 var(--font-body);color:var(--st-sage-deep)}
+.st-note-dot{width:8px;height:8px;border-radius:50%;background:#C9852B;box-shadow:0 0 0 4px rgba(201,133,43,.18);flex:none}
+/* Nomia Pack card on the works page uses the same puffy Fraunces title */
+.work[data-theme="nomia"]>h3{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;font-optical-sizing:auto;font-weight:800;letter-spacing:-.025em}
+/* Maker's Wrap card on the works page uses the case study's wide uppercase title */
+.work[data-theme="makers-wrap"]>h3{font:400 clamp(22px,2.5vw,32px)/1.12 "Lexend Zetta","Instrument Sans",sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:#1C1C1C}
+
+/* ----- Pologlow: gallery-style Syne headings (wide, quirky, modern) ----- */
+[data-theme="pologlow"] .cs-hero h1,[data-theme="pologlow"] .cs-section h2,.work[data-theme="pologlow"]>h3{font-family:"Syne","Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.03em}
+[data-theme="pologlow"] .cs-hero h1,.work[data-theme="pologlow"]>h3{color:#C81D6B}
+/* LeapFrog case study: much smaller hero title */
+.studio[data-theme="leapfrog"] .st-title{font-size:50px;line-height:1.05;letter-spacing:-.03em}

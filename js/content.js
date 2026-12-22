@@ -117,6 +117,7 @@ window.SITE_CONTENT = {
           // "editorial" = portfolio-deck look: giant faded title, cut-out photo, numbered sections.
           // Delete this line to go back to the standard case study layout.
           layout: "editorial",
+          theme: "makers-wrap",                          // works-page card title uses the case study font (see style.css)
           ghost: [],                                     // huge faded words behind the photo, e.g. ["MAKER’S", "WRAP"]; [] for none
           year: "2026",                                  // top-right corner of the header
           duration: "2 weeks",
@@ -478,6 +479,258 @@ window.SITE_CONTENT = {
         }
       },
       {
+        title: "Nomia Pack",
+        category: "id",
+        description: "A padded utility bag inspired by technical hiking and climbing gear, built to move between the city and the trail.",
+        image: "images/nomia-hero.jpg",
+        imageFit: "contain",
+        imageBackground: "#F2EEE6",
+        imageAlt: "The Nomia Pack: a navy padded bag with braided olive paracord handles, a bungee cord net, and a water bottle in its side pocket",
+        link: "",
+        caseStudy: {
+          id: "nomia",                                   // page address becomes #works/nomia
+          layout: "studio",                              // same cream editorial layout as HEARTH
+          theme: "nomia",                                // puffy, outdoorsy Fraunces headings (see style.css)
+
+          /* 01 HERO */
+          hero: {
+            title: "Nomia Pack",
+            kicker: "Industrial Design",
+            subtitle: "Padded Utility Bag",
+            note: "Case study in progress: final photos and details are still being added.",
+            description: "A padded utility bag inspired by technical hiking backpacks and climbing gear, with braided paracord handles, a bungee cord net, and an exterior water bottle pocket for moving between everyday life and the outdoors.",
+            year: "",
+            meta: [
+              { label: "Discipline", value: "Industrial Design, Soft Goods" },
+              { label: "Category",   value: "Bags & Carry" },
+              { label: "Scope",      value: "Research, Sketching, Patternmaking, Sewing" },
+              { label: "Materials",  value: "500D Cordura nylon, polyester, foam padding" }
+            ],
+            image: { src: "images/nomia-hero.jpg", fit: "contain", bg: "#F2EEE6",
+                     alt: "The Nomia Pack: a navy padded bag with braided olive paracord handles, a bungee cord net, and a water bottle in its side pocket" }
+          },
+
+          sections: [
+            /* 02 INSPIRATION + USERS */
+            {
+              type: "lists",
+              label: "Inspiration",
+              title: "Gear for the city and the trail.",
+              text: [
+                "Nomia borrows from technical hiking backpacks and climbing equipment to make an everyday bag that carries like outdoor gear."
+              ],
+              columns: [
+                { title: "Design inspiration", items: [
+                  { b: "Outdoor & hiking gear", t: "Inspired by technical hiking backpacks and climbing equipment." },
+                  { b: "Rope & cord systems", t: "Braided handles and bungee netting reference climbing ropes and external gear attachments." },
+                  { b: "Modular storage", t: "External netting and integrated pockets let users carry and secure additional items." },
+                  { b: "Military utility aesthetics", t: "Muted navy, olive, and charcoal tones create a rugged, functional look." },
+                  { b: "Technical textiles", t: "Durable woven fabrics and reinforced details emphasize practicality and everyday use." }
+                ] },
+                { title: "Target user group", items: [
+                  { b: "Outdoor enthusiasts", t: "People who enjoy hiking, camping, and exploring." },
+                  { b: "Active commuters", t: "People who move between work, school, and outdoor activities." },
+                  { b: "Students & young professionals", t: "Users looking for a versatile bag that combines style and function." },
+                  { b: "Minimalist travelers", t: "People who value accessible, organized storage without carrying multiple bags." },
+                  { b: "Utility-focused consumers", t: "People who appreciate durable materials, adaptable storage, and practical design." }
+                ] }
+              ],
+              callout: {
+                title: "Primary user",
+                text: "Young adults (18–35) who lead active lifestyles and want a versatile everyday bag that transitions between urban environments and outdoor activities."
+              }
+            },
+
+            /* 03 MOOD BOARD */
+            {
+              type: "moodboard",
+              label: "Design Direction",
+              title: "Rugged, practical, and muted.",
+              text: [
+                "Reference images of bags, campsites, and trails in the field set the tone: soft but structured carry, external cord details, and earthy outdoor color."
+              ],
+              // collage: at = [first column, last column + 1, first row, last row + 1] on a 12-column grid;
+              // tilt = rotation in degrees; z = which photo sits on top where they overlap
+              collage: true,
+              items: [
+                { src: "images/nomia-insp-bike.jpg", focus: "50% 55%", at: [1, 4, 1, 10], tilt: -2, z: 2, alt: "Olive gathered tote hanging from a bicycle" },
+                { src: "images/nomia-insp-carry.jpg", focus: "50% 60%", at: [4, 8, 2, 8], tilt: 2, z: 3, alt: "Dark tote with a bright green lining carried at the side" },
+                { src: "images/nomia-insp-tote.jpg", bg: "#fff", at: [7, 10, 1, 7], tilt: -1.5, z: 2, alt: "Black tote with braided rope handles and colorful toggles" },
+                { src: "images/nomia-insp-shoulder.jpg", focus: "50% 55%", at: [10, 13, 2, 9], tilt: 2.5, z: 3, alt: "Brown bag with red cord lacing carried on the shoulder" },
+                { src: "images/nomia-insp-trail.jpg", at: [7, 10, 7, 13], tilt: 1, z: 1, alt: "Rocky trail through a green forest" },
+                { src: "images/nomia-insp-sketching.jpg", at: [1, 5, 10, 15], tilt: 1.5, z: 3, alt: "Person sketching outdoors on a grassy hillside with a red pack beside them" },
+                { src: "images/nomia-insp-camera.jpg", at: [4, 7, 8, 14], tilt: -2.5, z: 4, alt: "Person taking a photo outdoors, a camera slung across their jacket" },
+                { src: "images/nomia-insp-camp.jpg", at: [9, 13, 9, 14], tilt: -1.5, z: 3, alt: "Campsite with a tent and campfire by a river" }
+              ],
+              paletteTitle: "Color palette",
+              // colors sampled from the final materials
+              palette: [
+                { name: "Navy",       color: "#2F3547", note: "Cordura body" },
+                { name: "Lilac grey", color: "#746F77", note: "polyester side panels" },
+                { name: "Olive",      color: "#55512F", note: "paracord + bungee" },
+                { name: "Stone",      color: "#B8AC9E", note: "twill lining" }
+              ]
+            },
+
+            /* 04 SKETCHING */
+            {
+              type: "split",
+              label: "Sketching & Planning",
+              title: "Exploring the silhouette.",
+              text: [],
+              images: [
+                { src: "images/nomia-sketches.jpg", fit: "contain", bg: "#fff", ratio: "2100 / 1496",
+                  alt: "Sheet of bag sketches: rounded totes, duffels, gathered tops, quilted and netted pockets" }
+              ],
+              listTitle: "Design goals",
+              list: [
+                "Soft, structured silhouette for flexible storage",
+                "Wide opening for easy access",
+                "Reinforced bottom for added support",
+                "Exterior water bottle pocket",
+                "Elastic cord system for extra storage",
+                "Multiple pockets for organization",
+                "Braided paracord handles for versatile carrying",
+                "Adjustable strap for shoulder and crossbody use",
+                "Contrasting fabrics for visual interest and durability",
+                "Gathered top for a flexible closure"
+              ]
+            },
+
+            /* 05 MATERIALS */
+            {
+              type: "gallery",
+              label: "Materials",
+              title: "Material research.",
+              text: [
+                "Fabric, twill, and cord samples were tested before choosing durable, structured materials for the final bag."
+              ],
+              rows: [
+                [ { src: "images/nomia-test-canvas.jpg", caption: "Canvas sample", alt: "Folded khaki canvas fabric sample" },
+                  { src: "images/nomia-test-twill.jpg", caption: "Twill sample", alt: "Gold woven twill fabric sample" },
+                  { src: "images/nomia-test-cord.jpg", focus: "50% 40%", caption: "Cord knotting test", alt: "Light blue cord knotted into a net pattern on denim" } ],
+                { title: "Final materials", images: [
+                  { src: "images/nomia-mat-cordura.jpg", caption: "500D Cordura nylon", alt: "Navy 500D Cordura nylon swatch" },
+                  { src: "images/nomia-mat-polyester.jpg", caption: "Polyester", alt: "Lilac grey polyester swatch" },
+                  { src: "images/nomia-mat-twill.jpg", caption: "Cotton-polyester twill", alt: "Off-white cotton-polyester twill swatch" },
+                  { src: "images/nomia-mat-foam.jpg", fit: "contain", bg: "#fff", caption: "High-density foam padding, 0.25 in", alt: "Block of white high-density foam" } ] }
+              ]
+            },
+
+            /* 06 TECHNICAL DRAWINGS + PATTERN */
+            {
+              type: "gallery",
+              label: "Technical Drawings",
+              title: "Drawings and pattern.",
+              text: [
+                "Front, side, and top views set the final dimensions: 14.5 in wide, 7.0 in deep, and 12.0 in tall (15.0 in to the top of the handles). They then became a full sewing pattern with ½ in seam allowance."
+              ],
+              rows: [
+                [ { src: "images/nomia-tech-drawing.jpg", fit: "contain", bg: "#fff", caption: "Front, side, and top views",
+                    alt: "Line drawings of the bag from the front, side, and top, with dimensions" },
+                  { src: "images/nomia-pattern.jpg", fit: "contain", bg: "#fff", caption: "Bag sewing pattern",
+                    alt: "Sewing pattern sheet with side panels, base, top flap, and pocket pieces" } ],
+                [ { src: "images/nomia-color-studies.jpg", fit: "contain", bg: "#fff", ratio: "2.4 / 1", caption: "Color studies",
+                    alt: "Five colorway drawings of the bag in grey and sage, purple and black, pink and red, lilac and navy" } ]
+              ]
+            },
+
+            /* 07 PROCESS */
+            {
+              type: "process",
+              label: "Process",
+              title: "From mockup to finished bag.",
+              text: [],
+              steps: [
+                { title: "Canvas mockups",
+                  text: "Quick canvas mockups tested size, the gathered top, and cord placement.",
+                  images: [
+                    { src: "images/nomia-mockup-front.jpg", alt: "Canvas mockup of the bag with blue cord lacing" },
+                    { src: "images/nomia-mockup-side.jpg", alt: "Canvas mockup seen from the side" } ] },
+                { title: "First prototype",
+                  text: "A navy and canvas prototype tried the braided handles and zip top.",
+                  images: [
+                    { src: "images/nomia-proto-front.jpg", focus: "50% 45%", alt: "Prototype with navy front panel, canvas sides, and braided handles" },
+                    { src: "images/nomia-proto-zip.jpg", focus: "50% 45%", alt: "Prototype with a lilac zipper along the top" } ] },
+                { title: "Cutting & sewing",
+                  text: "Pattern pieces were cut and sewn on an industrial machine.",
+                  images: [
+                    { src: "images/nomia-pattern-pieces.jpg", alt: "Paper pattern pieces laid out on a wood floor" },
+                    { src: "images/nomia-sewing.jpg", alt: "Navy panel being sewn on an industrial sewing machine" } ] },
+                { title: "Pockets & side panels",
+                  text: "Side panels were built with their pockets and loops, and test-fit with a bottle.",
+                  images: [
+                    { src: "images/nomia-bottle-pocket.jpg", focus: "50% 55%", alt: "Bottle test-fit in the pocket of a lilac side panel, held with sewing clips" },
+                    { src: "images/nomia-side-panel.jpg", focus: "55% 45%", alt: "Finished lilac side panel with a pocket, olive twill base, and cord loops, next to a ruler" } ] },
+                { title: "Assembly",
+                  text: "The bungee net and shoulder strap went on last.",
+                  images: [
+                    { src: "images/nomia-assembly.jpg", focus: "45% 50%", alt: "Nearly finished bag with bungee net and shoulder strap on a work table" } ] }
+              ]
+            },
+
+            /* 08 KEY FEATURES */
+            {
+              type: "split",
+              label: "Key Features",
+              title: "Made to carry more.",
+              text: [],
+              reverse: true,
+              images: [
+                { src: "images/nomia-final-front.jpg", focus: "50% 40%", alt: "Front of the finished bag with the bungee net, braided handles, and a water bottle in the side pocket" },
+                { src: "images/nomia-back.jpg", focus: "50% 40%", alt: "Back of the finished bag showing the zippered outer compartment" }
+              ],
+              listTitle: "Features",
+              list: [
+                "Spacious main outer compartment",
+                "Water bottle holder with an adjustable cord",
+                "Bungee cord net for external gear",
+                "Short handle for hand carry",
+                "Long handle as an adjustable shoulder / crossbody strap"
+              ]
+            },
+
+            /* 09 BILL OF MATERIALS */
+            {
+              type: "table",
+              label: "Bill of Materials",
+              title: "What it took to build.",
+              text: [],
+              caption: "Bill of materials",
+              columns: ["Material", "Qty", "Unit", "Price"],
+              rows: [
+                ["Navy 500D Cordura nylon fabric", "2", "yards", "$20.00"],
+                ["Light purple polyester fabric", "1", "yard", "$2.99"],
+                ["Green polyester fabric", "1", "yard", "$4.99"],
+                ["High-density foam padding, 0.25 in", "1.25", "yards", "$11.22"],
+                ["White cotton-polyester twill", "3", "yards", "$8.57"],
+                ["Army green reflective PPM cord, 8 mm", "3", "yards", "$1.60"],
+                ["Elastic bungee shock cord, 3 mm", "10", "meters", "$9.69"],
+                ["Spring toggle stopper (lock)", "2", "pieces", "$0.22"],
+                ["Grey zipper", "2", "yards", "$1.74"],
+                ["Nickel-plated snap hook, 52 mm", "2", "pieces", "$0.67"]
+              ],
+              total: ["Total", "", "", "$61.69"]
+            },
+
+            /* 10 FINAL PHOTOS - placeholders until the photo shoot is done */
+            {
+              type: "gallery",
+              label: "Final Photos",
+              title: "Final photos coming soon.",
+              text: [
+                "Finished photography of the Nomia Pack is in progress. Check back soon to see the final bag in use."
+              ],
+              rows: [
+                [ { hint: "Final photo coming soon" },
+                  { hint: "Final photo coming soon" },
+                  { hint: "Final photo coming soon" } ]
+              ]
+            }
+          ]
+        }
+      },
+      {
         title: "Pologlow",
         category: "id",
         description: "An interactive Polaroid-inspired table lamp that stores and displays instant photos in a warm glow.",
@@ -487,6 +740,7 @@ window.SITE_CONTENT = {
         link: "",
         caseStudy: {
           id: "pologlow",                                // page address becomes #works/pologlow
+          theme: "pologlow",                             // Syne headings (see style.css)
           accent: "#C81D6B",                             // pink section labels, from the Pologlow title color
           titleImage: "",
           subtitle: "An interactive Polaroid-inspired table lamp",
@@ -612,6 +866,217 @@ window.SITE_CONTENT = {
               fullImage: "images/pologlow-dimensions.png",
               fullImageAlt: "Dimensioned drawing of the Pologlow: isometric view with a 75-degree shade rotation and 180-degree dial rotation, true radii of 1.25 and 4.85, and a top view measuring 4.75 by 5.95 with a 2.76 diameter knob",
               fullImageStyle: "drawing"                  // shown at its own size so the linework stays crisp
+            }
+          ]
+        }
+      },
+      {
+        title: "LeapFrog: A Product Redesign",
+        category: "id",
+        subcategory: "CAD Work",                         // shown under a "CAD Work" heading within Industrial Design
+        description: "A redesign of the LeapFrog Mr. Pencil learning toy with a wider screen, an activity dial, and a more ergonomic grip, modeled in CAD and 3D printed.",
+        image: "images/leapfrog-card-exploded.jpg",
+        imageFit: "contain",
+        imageBackground: "#fff",
+        imageAlt: "Exploded CAD view of the LeapFrog redesign: shell panels, screen frame, circuit boards, speaker, dial, and pencil stylus spread apart",
+        link: "",
+        caseStudy: {
+          id: "leapfrog",                                // page address becomes #works/leapfrog
+          theme: "leapfrog",                             // smaller hero title (see style.css)
+          layout: "studio",
+
+          /* 01 HERO */
+          hero: {
+            title: "LeapFrog: A Product Redesign",
+            kicker: "Industrial Design · CAD Work",
+            subtitle: "Mr. Pencil, sketch, write, and read",
+            description: "I chose to redesign the LeapFrog Mr. Pencil because I saw an opportunity to expand its interactive learning experience through improved functionality, more engaging features, and a refreshed design that encourages creativity and exploration.",
+            year: "",
+            meta: [
+              { label: "Discipline", value: "Industrial Design, CAD" },
+              { label: "Category",   value: "Children’s learning toy, ages 3+" },
+              { label: "Scope",      value: "Teardown, Sketching, Foam Model, CAD, 3D Printing" },
+              { label: "Tools",      value: "Rhino, Procreate, KeyShot, Vizcom" }
+            ],
+            image: { src: "images/leapfrog-original-photo.jpg", fit: "contain", bg: "#fff",
+                     alt: "The original LeapFrog Mr. Pencil's Scribble, Write & Read: white and green body, small screen, alphabet keypad, and a yellow pencil stylus on a cord" }
+          },
+
+          sections: [
+            /* 02 ORIGINAL PRODUCT */
+            {
+              type: "split",
+              label: "Original Product",
+              title: "Mr. Pencil’s Scribble, Write & Read.",
+              text: [
+                "The original toy combines traditional physical controls with a digital touchscreen to create a guided, interactive learning experience. Its core interaction revolves around selecting an activity, using the stylus, and receiving audio and visual feedback.",
+                "8.6 in tall, 7.7 in wide, 14.4 oz. For ages 3+."
+              ],
+              images: [
+                { src: "images/leapfrog-original.jpg", fit: "contain", bg: "#F5F5F5",
+                  alt: "The original LeapFrog Mr. Pencil's Scribble, Write & Read: white and green body, small screen, alphabet keypad, and a pencil stylus on a cord" }
+              ],
+              listTitle: "Key features",
+              list: [
+                "Audio feedback: verbal instructions, letter sounds, and spoken words",
+                "Interactive learning: physical buttons combined with touchscreen interaction",
+                "Portable design: compact, handheld tabletop device",
+                "Battery powered: uses 3 AA batteries",
+                "Repeat function: replays instructions or questions",
+                "Automatic shutoff: powers down after inactivity",
+                "LED feature: indicates a correct answer"
+              ]
+            },
+
+            /* 03 TEARDOWN */
+            {
+              type: "gallery",
+              label: "Teardown",
+              title: "Main inner components.",
+              text: [
+                "Taking the toy apart revealed a speaker, the main circuit board, smaller boards for the light and the power switch, and a flexible membrane connector running to the keypad circuit."
+              ],
+              rows: [
+                [ { src: "images/leapfrog-teardown.jpg", caption: "Speaker, main circuit board, and the smaller light and switch boards",
+                    alt: "Opened LeapFrog toy showing the speaker, green main circuit board, ribbon cables, and smaller boards inside the green shell" },
+                  { src: "images/leapfrog-membrane.jpg", focus: "50% 40%", caption: "Flexible membrane connector and keypad circuit",
+                    alt: "Flexible membrane keypad circuit being peeled away from the white shell" } ]
+              ]
+            },
+
+            /* 04 CHANGES */
+            {
+              type: "split",
+              label: "Changes",
+              title: "Write, speak, and explore.",
+              text: [],
+              images: [
+                { src: "images/leapfrog-sketch-2.jpg", fit: "contain", bg: "#fff", ratio: "1800 / 1202",
+                  alt: "Shaded sketch of the redesign with a wide screen, activity dial, home and repeat buttons, arrows, and a side-mounted pencil" }
+              ],
+              listTitle: "Design changes",
+              list: [
+                "Wider, larger screen",
+                "Forward and back arrows to allow for more freedom",
+                "More ergonomic form on the sides for an easier grip",
+                "New position for the pencil",
+                "Activity dial: replaces the traditional one-way selection method with a rotating dial, encouraging varied hand movements and more interactive exploration"
+              ]
+            },
+
+            /* 05 PROCESS */
+            {
+              type: "process",
+              label: "Process",
+              title: "From sketch to foam to print.",
+              text: [],
+              steps: [
+                { title: "Early sketch",
+                  text: "Write, Speak & Explore: a first pass at the wide screen and large dial.",
+                  images: [
+                    { src: "images/leapfrog-sketch-1.jpg", fit: "contain", bg: "#fff", alt: "Early line sketch titled Write, Speak & Explore with a large dial and a wide screen" } ] },
+                { title: "Foam model",
+                  text: "A foam model of the overall structure became the guide for the CAD.",
+                  images: [
+                    { src: "images/leapfrog-foam.jpg", alt: "Carved purple foam model with a handle, a wood screen insert, and a round dial" } ] },
+                { title: "3D printed model",
+                  text: "Printing the model gave a much clearer sense of the exact measurements needed to fit the two main body panels together.",
+                  images: [
+                    { src: "images/leapfrog-print-inside.jpg", fit: "contain", bg: "#fff", alt: "3D printed shell with the original circuit board, speaker, and switch board mounted inside" },
+                    { src: "images/leapfrog-print-front.jpg", fit: "contain", bg: "#fff", alt: "Assembled 3D printed model in black and grey with the screen, dial, and stylus cord" } ] }
+              ]
+            },
+
+            /* 06 CAD WORK */
+            {
+              type: "gallery",
+              label: "CAD Work",
+              title: "Modeling the two body panels.",
+              text: [
+                "Main tools used: SubD Cylinder, SubD Box, Split, Pipe, BlendSrf, Patch, Sphere, ToNURBS, and Control Point Curve."
+              ],
+              rows: [
+                [ { src: "images/leapfrog-clay.jpg", fit: "contain", bg: "#fff", caption: "Clay render",
+                    alt: "White clay render of the CAD model from above, with the screen, dial, speaker, and stylus" },
+                  { src: "images/leapfrog-cad-back.jpg", fit: "contain", bg: "#fff", caption: "Back with battery cover",
+                    alt: "CAD model from the back showing four feet and the battery cover" } ],
+                [ { src: "images/leapfrog-cad-open-1.jpg", fit: "contain", bg: "#fff", caption: "Front panel and circuit board",
+                    alt: "CAD model split open, showing the circuit board mounted in the front panel" },
+                  { src: "images/leapfrog-cad-open-2.jpg", fit: "contain", bg: "#fff", caption: "Back panel and battery compartment",
+                    alt: "CAD model split open, showing the back panel with screw bosses and the battery compartment" } ],
+                { title: "Exploded views", images: [
+                  { src: "images/leapfrog-exploded-2.jpg", fit: "contain", bg: "#EDEDE8", alt: "Line drawing exploded view of the redesign from the front" },
+                  { src: "images/leapfrog-exploded-1.jpg", fit: "contain", bg: "#EDEDE8", alt: "Line drawing exploded view of the redesign from the back, with the circuit boards" } ] }
+              ]
+            },
+
+            /* 07 FINAL DESIGN - x / y place each numbered dot, as % across and down the image */
+            {
+              type: "details",
+              label: "Final Design",
+              title: "A friendlier way to learn.",
+              text: [ "Tools: Procreate, KeyShot, Vizcom." ],
+              image: { src: "images/leapfrog-hero.jpg", bg: "#F2F2EF",
+                       alt: "Render of the redesigned LeapFrog toy from the front" },
+              callouts: [
+                { title: "Activity dial",       text: "Rotate to pick an activity.",              x: 28.8, y: 67.4 },
+                { title: "Repeat",              text: "Replays instructions or questions.",      x: 47.4, y: 63.5 },
+                { title: "Forward / back arrows", text: "Move freely between activities.",       x: 68.4, y: 62.5 },
+                { title: "Hint",                text: "Gives a hint.",                          x: 71.6, y: 54.5 },
+                { title: "Erase",               text: "Clears the drawing.",                    x: 48.0, y: 73.2 },
+                { title: "Free draw",           text: "Open drawing mode.",                     x: 57.1, y: 73.2 },
+                { title: "Save",                text: "Saves a drawing.",                       x: 66.2, y: 73.0 }
+              ]
+            },
+
+            /* 08 RENDERS */
+            {
+              type: "gallery",
+              label: "Renders",
+              title: "Color and light.",
+              text: [],
+              rows: [
+                [ { src: "images/leapfrog-hero.jpg", fit: "contain", bg: "#F2F2EF", caption: "Front view",
+                    alt: "Render of the redesigned LeapFrog toy: green body, orange-framed screen, a colorful activity dial, and a pencil stylus on an orange cord" },
+                  { src: "images/leapfrog-render-angle.jpg", fit: "contain", bg: "#fff", caption: "Three-quarter view",
+                    alt: "Render of the redesign at an angle" },
+                  { src: "images/leapfrog-render-glow.jpg", fit: "contain", bg: "#7A7B76", caption: "Screen frame lit",
+                    alt: "Render of the redesign with the orange screen frame glowing" } ],
+                { title: "Color studies", images: [
+                  { src: "images/leapfrog-color-studies.jpg", fit: "contain", bg: "#C4C4C4", ratio: "2.2 / 1",
+                    alt: "Color study drawings of the redesign in green, yellow, and red-orange colorways" } ] }
+              ]
+            },
+
+            /* 09 NEXT STEPS */
+            {
+              type: "lists",
+              label: "Next Steps",
+              title: "If I were to continue…",
+              text: [],
+              columns: [
+                { title: "Technical improvements", items: [
+                  { t: "Make the top handle one piece, as it would be easier for manufacturing." },
+                  { t: "Focus more on the mechanics of the activity dial." }
+                ] },
+                { title: "Other factors to consider", items: [
+                  { t: "How changes in button mechanisms affect the learning process." },
+                  { t: "How the character, Mr. Pencil, interacts with this different interface." },
+                  { t: "How the form itself can be even more explorative." }
+                ] }
+              ]
+            },
+
+            /* 10 CLOSING - next project / all works */
+            {
+              type: "reflection",
+              label: "Outcome",
+              title: "Sketch, write, and read.",
+              text: [
+                "The redesign keeps Mr. Pencil’s guided learning but adds a wider screen, an activity dial, forward and back arrows, and a grip shaped for small hands, taken from teardown through foam, CAD, and a working 3D printed model."
+              ],
+              nextLabel: "Next project",
+              backLabel: "Portfolio"
             }
           ]
         }

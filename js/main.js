@@ -112,9 +112,21 @@
   var labelFor = {};
   W.categories.forEach(function (c) { labelFor[c.id] = c.label; });
 
-  var cards = W.projects.map(function (p) {
+  var subHeads = [];   // grey panels like "CAD Work" that group projects within a category
+  var subGroup = null;
+  var cards = W.projects.map(function (p, idx) {
+    var prev = W.projects[idx - 1];
+    if (!p.subcategory) subGroup = null;
+    else if (!(prev && prev.category === p.category && prev.subcategory === p.subcategory)) {
+      subGroup = make("div", "works-group");
+      subGroup.dataset.category = p.category;
+      subGroup.appendChild(make("h3", "works-sub", p.subcategory));
+      $("grid").appendChild(subGroup);
+      subHeads.push(subGroup);
+    }
     var fig = make("figure", "work");
     fig.dataset.category = p.category;
+    if (p.caseStudy && p.caseStudy.theme) fig.dataset.theme = p.caseStudy.theme;   // card title matches the case study font
     var thumb = make("div", "thumb");
     var cover = p.cover && window.SITE_COVERS && window.SITE_COVERS[p.cover];
     if (cover) {
@@ -161,7 +173,7 @@
       a.href = p.link; a.target = "_blank"; a.rel = "noopener";
       fig.appendChild(a);
     }
-    $("grid").appendChild(fig);
+    (subGroup || $("grid")).appendChild(fig);
     return fig;
   });
 
@@ -176,6 +188,7 @@
   function selectFilter(id) {
     filterButtons.forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.id === id ? "true" : "false"); });
     cards.forEach(function (f) { f.hidden = !(id === "all" || f.dataset.category === id); });
+    subHeads.forEach(function (h) { h.hidden = !(id === "all" || h.dataset.category === id); });
   }
   selectFilter(W.defaultCategory || "all");   // which filter is selected when the page opens
 
@@ -797,6 +810,13 @@
     top.appendChild(stTag("01", H.kicker || labelFor[p.category] || ""));
     if (H.year) top.appendChild(make("p", "st-year", H.year));
     hero.appendChild(top);
+    if (H.note) {
+      // small status badge, e.g. "Case study in progress"
+      var note = make("p", "st-note");
+      note.appendChild(make("span", "st-note-dot"));
+      note.appendChild(document.createTextNode(H.note));
+      hero.appendChild(note);
+    }
     hero.appendChild(make("h1", "st-title", H.title || p.title));
     var body = make("div", "st-hero-body"), txt = make("div", "st-hero-text");
     if (H.subtitle) txt.appendChild(make("p", "st-sub", H.subtitle));
@@ -932,10 +952,18 @@
       }
 
       if (s.type === "moodboard") {
-        var mood = make("div", "st-mood");
+        var mood = make("div", "st-mood" + (s.collage ? " st-collage" : ""));
         (s.items || []).forEach(function (it, j) {
           it.fig = it.fig || "Fig. " + num + "." + (j + 1);
-          mood.appendChild(stPicture(it, "m-" + (it.size || "md")));
+          var pic = stPicture(it, "m-" + (it.size || "md"));
+          if (s.collage && it.at) {
+            // at: [first column, last column + 1, first row, last row + 1] on a 12-column grid
+            pic.style.gridColumn = it.at[0] + " / " + it.at[1];
+            pic.style.gridRow = it.at[2] + " / " + it.at[3];
+            pic.style.setProperty("--tilt", (it.tilt || 0) + "deg");
+            if (it.z) pic.style.zIndex = it.z;
+          }
+          mood.appendChild(pic);
         });
         sec.appendChild(mood);
         if (s.palette) {
@@ -1036,6 +1064,74 @@
         if (s.statement) sec.appendChild(make("p", "st-statement", s.statement));
       }
 
+      // columns of bold-lead lists, plus an optional highlighted callout box
+      if (s.type === "lists") {
+        var lw = make("div", "st-lists-grid");
+        (s.columns || []).forEach(function (col) {
+          var cd = make("div", "st-list-col");
+          if (col.title) cd.appendChild(make("h3", null, col.title));
+          var ul = make("ul");
+          (col.items || []).forEach(function (it) {
+            var li = make("li");
+            if (it.b) li.appendChild(make("b", null, it.b));
+            li.appendChild(document.createTextNode(it.t || it));
+            ul.appendChild(li);
+          });
+          cd.appendChild(ul);
+          lw.appendChild(cd);
+        });
+        if (s.callout) {
+          var co = make("aside", "st-callout");
+          co.appendChild(make("h3", null, s.callout.title));
+          co.appendChild(make("p", null, s.callout.text));
+          lw.appendChild(co);
+        }
+        sec.appendChild(lw);
+      }
+
+      // image(s) on one side, a list on the other
+      if (s.type === "split") {
+        var sp = make("div", "st-split-grid" + (s.reverse ? " rev" : ""));
+        var sm = make("div", "st-split-media n" + (s.images || []).length);
+        (s.images || []).forEach(function (im) { sm.appendChild(stPicture(im)); });
+        sp.appendChild(sm);
+        var sl = make("div", "st-split-list");
+        if (s.listTitle) sl.appendChild(make("p", "st-mini", s.listTitle));
+        var ol2 = make("ol");
+        (s.list || []).forEach(function (it, j) {
+          var li = make("li");
+          li.appendChild(make("span", "n", two(j + 1)));
+          li.appendChild(make("span", null, it));
+          ol2.appendChild(li);
+        });
+        sl.appendChild(ol2);
+        sp.appendChild(sl);
+        sec.appendChild(sp);
+      }
+
+      // simple data table (e.g. bill of materials)
+      if (s.type === "table") {
+        var tw = make("div", "st-tablebox"), tb = make("table", "st-table");
+        if (s.caption) tb.appendChild(make("caption", null, s.caption));
+        var thead = make("thead"), hr = make("tr");
+        (s.columns || []).forEach(function (h) { hr.appendChild(make("th", null, h)); });
+        thead.appendChild(hr); tb.appendChild(thead);
+        var tbody = make("tbody");
+        (s.rows || []).forEach(function (row) {
+          var tr = make("tr");
+          row.forEach(function (cell) { tr.appendChild(make("td", null, cell)); });
+          tbody.appendChild(tr);
+        });
+        tb.appendChild(tbody);
+        if (s.total) {
+          var tf = make("tfoot"), fr = make("tr");
+          s.total.forEach(function (cell) { fr.appendChild(make("td", null, cell)); });
+          tf.appendChild(fr); tb.appendChild(tf);
+        }
+        tw.appendChild(tb);
+        sec.appendChild(tw);
+      }
+
       if (s.type === "gallery") {
         var gal = make("div", "st-gal"), wide = 0;
         (s.rows || []).forEach(function (row) {
@@ -1045,7 +1141,7 @@
             gal.appendChild(grp);
             row = row.images || [];
           }
-          var r = make("div", "st-row n" + Math.min(row.length, 3));
+          var r = make("div", "st-row n" + Math.min(row.length, 4));
           if (row.length === 2 && wide++ % 2) r.className += " alt";   // two-image rows alternate their wide side
           row.forEach(function (im) { r.appendChild(stPicture(im)); });
           gal.appendChild(r);
@@ -1067,6 +1163,7 @@
     root.appendChild(back);
     root.classList.toggle("editorial", c.layout === "editorial");
     root.classList.toggle("studio", c.layout === "studio");
+    root.dataset.theme = c.theme || "";   // per-project look, e.g. theme: "nomia" in content.js
     if (c.layout === "studio") { renderStudio(p, c, root); return; }
     if (c.layout === "editorial") {
       root.appendChild(editorialHero(p, c));
