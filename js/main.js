@@ -33,13 +33,25 @@
   // headline can be one string or a list of lines
   [].concat(H.headline).forEach(function (line, i, all) {
     var last = all.length > 1 && i === all.length - 1;
-    $("headline").appendChild(make("span", last ? "hl-line hl-statement" : "hl-line", line));
+    var span = make("span", last ? "hl-line hl-statement" : "hl-line");
+    var plus = !last && /^\+\s*/.exec(line);
+    if (plus) {
+      // a leading "+" is shown in the logo red
+      span.appendChild(make("span", "hl-plus", "+"));
+      span.appendChild(document.createTextNode(" " + line.slice(plus[0].length)));
+    } else span.textContent = line;
+    $("headline").appendChild(span);
   });
   $("portrait").src = H.portrait;
   $("portrait").alt = H.portraitAlt || "";
   $("intro").textContent = H.intro;
   if (H.backgroundSketches) $("sketches").style.backgroundImage = "url('" + H.backgroundSketches + "')";
   $("aboutTitle").textContent = H.aboutTitle;
+  if (H.aboutSubheading && H.aboutSubheading.length) {
+    var sub = make("ul", "about-sub");
+    H.aboutSubheading.forEach(function (t) { sub.appendChild(make("li", null, t)); });
+    $("aboutTitle").insertAdjacentElement("afterend", sub);
+  }
   H.about.forEach(function (t) { $("aboutText").appendChild(make("p", null, t)); });
   if (H.resumeFile) {
     var cv = make("a", "resume-btn", H.resumeLabel || "View my resume");
@@ -124,9 +136,20 @@
       $("grid").appendChild(subGroup);
       subHeads.push(subGroup);
     }
+    if (p.placeholder) {
+      // slim "more coming soon" row: no image, no link
+      var more = make("div", "works-more");
+      more.dataset.category = p.category;
+      var mt = make("div");
+      mt.appendChild(make("h3", null, p.title));
+      if (p.description) mt.appendChild(make("p", null, p.description));
+      more.appendChild(mt);
+      (subGroup || $("grid")).appendChild(more);
+      return more;
+    }
     var fig = make("figure", "work");
     fig.dataset.category = p.category;
-    if (p.caseStudy && p.caseStudy.theme) fig.dataset.theme = p.caseStudy.theme;   // card title matches the case study font
+    if (p.caseStudy && p.caseStudy.theme) fig.dataset.theme = p.caseStudy.theme;   // project theme (cards use the shared site font; project fonts stay in the case-study hero)
     var thumb = make("div", "thumb");
     var cover = p.cover && window.SITE_COVERS && window.SITE_COVERS[p.cover];
     if (cover) {
@@ -196,6 +219,44 @@
   var caseById = {};
   // projects marked comingSoon get no page, so #works/<id> falls back to the works grid
   W.projects.forEach(function (p) { if (p.caseStudy && p.caseStudy.id && !p.comingSoon) caseById[p.caseStudy.id] = p; });
+
+  /* ----- home: "Selected work" under the headline (home.featured in content.js) ----- */
+  (function () {
+    var picks = (H.featured || []).map(function (id) { return caseById[id]; }).filter(Boolean);
+    if (!picks.length) return;
+    var box = $("featured");
+    var head = make("div", "featured-head");
+    var h = make("h2", null, H.featuredTitle || "Selected work");
+    h.id = "featuredTitle";
+    head.appendChild(h);
+    var all = make("a", "featured-all", (H.featuredLinkLabel || "All works") + " →");
+    all.href = "#works";
+    head.appendChild(all);
+    box.appendChild(head);
+    var grid = make("div", "featured-grid");
+    picks.forEach(function (p, i) {
+      var a = make("a", "feat" + (i === 0 ? " lead" : ""));
+      a.href = "#works/" + p.caseStudy.id;
+      var frame = make("div", "feat-frame");
+      if (p.imageFit === "contain") {
+        frame.className += " contain";
+        if (p.imageBackground) frame.style.background = p.imageBackground;
+      }
+      var img = make("img");
+      img.src = p.image; img.alt = p.imageAlt || p.title; img.loading = i === 0 ? "eager" : "lazy";
+      if (p.imagePosition) img.style.objectPosition = p.imagePosition;
+      frame.appendChild(img);
+      a.appendChild(frame);
+      var cap = make("div", "feat-cap");
+      cap.appendChild(make("h3", null, p.title));
+      var csub = (p.caseStudy.hero && p.caseStudy.hero.subtitle) || p.caseStudy.subtitle;
+      cap.appendChild(make("p", null, csub || labelFor[p.category] || p.category));
+      a.appendChild(cap);
+      grid.appendChild(a);
+    });
+    box.appendChild(grid);
+    box.hidden = false;
+  })();
 
   // Empty text shows a grey hint so unfinished spots are easy to find.
   function textOr(tag, text, hint) {
@@ -285,10 +346,10 @@
   }
 
   // Row of screens that scrolls one slide at a time with the arrows (or swipe / arrow keys).
-  function carousel(slides) {
+  function carousel(slides, label) {
     var wrap = make("div", "cs-carousel"), track = make("div", "car-track");
     track.tabIndex = 0;
-    track.setAttribute("aria-label", "Prototype screens");
+    track.setAttribute("aria-label", label || "Prototype screens");
     var items = slides.map(function (sl, i) {
       var fig = make("figure", "car-slide");
       var img = make("img");
@@ -475,7 +536,7 @@
       sec.appendChild(cardGrid(s.insights, "Add what you learned."));
     }
     if (s.type === "carousel") {
-      sec.appendChild(carousel(s.slides || []));
+      sec.appendChild(carousel(s.slides || [], s.ariaLabel));
       if (s.image) { var shot = picture(s.image, s.imageAlt); shot.className += " car-after"; sec.appendChild(shot); }
     }
     if (s.type === "compare") sec.appendChild(compare(s.before, s.after));
@@ -757,6 +818,7 @@
       var img = make("img");
       img.src = im.src; img.alt = im.alt || ""; img.loading = "lazy";
       if (im.bg) frame.style.background = im.bg;
+      if (im.ratio) { frame.style.aspectRatio = im.ratio; frame.style.height = "auto"; }   // e.g. "1100 / 274": keep the image's own shape
       var f = (im.focus || "50% 50%").split(" ").map(function (v) { return parseFloat(v) / 100; });
       if (im.zoom) cropTo(img, frame, f[0], f[1], im.zoom);
       else if (im.focus) img.style.objectPosition = im.focus;
@@ -799,12 +861,171 @@
     return head;
   }
 
+  /* Page-turning book built from page images.
+     Desktop: cover alone, then two-page spreads, then the back cover alone.
+     Phone (narrow): one page at a time. Click/tap a side, swipe, or use the arrow keys. */
+  function flipbook(s, title) {
+    var count = s.pageCount || 0, pad = String(count).length < 2 ? 2 : String(count).length;
+    var pages = [];
+    for (var n = 1; n <= count; n++) pages.push(s.pages.replace("{n}", ("000" + n).slice(-pad)));
+    var pw = s.pageWidth || 2, ph = s.pageHeight || 3;    // page shape (2:3 by default)
+    var back = s.backCover !== false;                      // last page = back cover, shown alone
+
+    var wrap = make("div", "fb");
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-roledescription", "flipbook");
+    wrap.setAttribute("aria-label", s.frameTitle || (title + " book"));
+    wrap.tabIndex = 0;
+    var stage = make("div", "fb-stage");
+    var book = make("div", "fb-book");
+    var L = make("div", "fb-slot fb-l"), R = make("div", "fb-slot fb-r");
+    book.appendChild(L); book.appendChild(R);
+    stage.appendChild(book);
+    wrap.appendChild(stage);
+
+    var bar = make("div", "fb-bar");
+    var prev = make("button", "fb-btn", "←"), next = make("button", "fb-btn", "→");
+    prev.type = next.type = "button";
+    prev.setAttribute("aria-label", "Previous page"); next.setAttribute("aria-label", "Next page");
+    var count_ = make("p", "fb-count"); count_.setAttribute("aria-live", "polite");
+    var full = make("button", "fb-full", s.fullLabel || "Full screen");
+    full.type = "button";
+    bar.appendChild(prev); bar.appendChild(count_); bar.appendChild(next); bar.appendChild(full);
+    wrap.appendChild(bar);
+
+    var narrow = window.matchMedia("(max-width: 760px)");
+    var views, at = 0, busy = false;
+
+    function build() {
+      views = [];
+      if (narrow.matches) { pages.forEach(function (_, i) { views.push([i]); }); return; }
+      views.push([null, 0]);
+      var last = back ? count - 2 : count - 1;
+      for (var i = 1; i <= last; i += 2) views.push([i, i + 1 <= last ? i + 1 : null]);
+      if (back && count > 1) views.push([count - 1, null]);
+    }
+    function firstPage(v) { return v[0] != null ? v[0] : v[1]; }
+    function viewOf(page) {
+      for (var i = 0; i < views.length; i++) if (views[i].indexOf(page) >= 0) return i;
+      return 0;
+    }
+    function pic(i) {
+      if (i == null || !pages[i]) return null;
+      var im = make("img");
+      im.src = pages[i]; im.alt = "Page " + (i + 1); im.draggable = false;
+      return im;
+    }
+    function fill(slot, i) { slot.textContent = ""; var im = pic(i); if (im) slot.appendChild(im); slot.classList.toggle("blank", !im); }
+    function preload(v) { (views[v] || []).forEach(function (i) { if (i != null) { var im = new Image(); im.src = pages[i]; } }); }
+    function shape() {
+      var single = narrow.matches;
+      wrap.classList.toggle("single", single);
+      var r = single ? pw / ph : 2 * pw / ph;
+      book.style.aspectRatio = (single ? pw : 2 * pw) + " / " + ph;
+      book.style.maxWidth = "calc(var(--fb-h, 74vh) * " + r.toFixed(4) + ")";
+    }
+    function shift() {
+      // closed book (only one side showing): slide it so the visible page sits in the middle
+      var v = views[at];
+      var x = narrow.matches ? 0 : (v[0] == null ? -25 : v[1] == null ? 25 : 0);
+      book.style.transform = "translateX(" + x + "%)";
+    }
+    function label() {
+      var v = views[at].filter(function (i) { return i != null; }).map(function (i) { return i + 1; });
+      count_.textContent = v.join("–") + " / " + count;
+      prev.disabled = at === 0; next.disabled = at === views.length - 1;
+    }
+    function show() {
+      var v = views[at];
+      if (narrow.matches) { fill(R, v[0]); L.textContent = ""; }
+      else { fill(L, v[0]); fill(R, v[1]); }
+      shift(); label(); preload(at + 1); preload(at - 1);
+    }
+
+    function leaf(side, front, backPage) {
+      var lf = make("div", "fb-leaf fb-leaf-" + side);
+      var f = make("div", "fb-face fb-front"), b = make("div", "fb-face fb-back");
+      var a = pic(front), c = pic(backPage);
+      if (a) f.appendChild(a); else f.className += " blank";
+      if (c) b.appendChild(c); else b.className += " blank";
+      lf.appendChild(f); lf.appendChild(b);
+      book.appendChild(lf);
+      return lf;
+    }
+    function go(dir) {
+      var to = at + dir;
+      if (busy || to < 0 || to >= views.length) return;
+      var A = views[at], B = views[to];
+      var still = stillMotion || !book.animate;
+      at = to;
+      if (still) { show(); return; }
+      busy = true;
+      var lf, kf;
+      if (narrow.matches) {
+        // single page: forward lifts the current page away; back brings the previous page in
+        if (dir > 0) { lf = leaf("r", A[0], null); lf.classList.add("solo"); fill(R, B[0]); kf = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }]; }
+        else { lf = leaf("r", B[0], null); lf.classList.add("solo"); kf = [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }]; }
+      } else if (dir > 0) {
+        lf = leaf("r", A[1], B[0]); fill(R, B[1]);
+        kf = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }];
+      } else {
+        lf = leaf("l", A[0], B[1]); fill(L, B[0]);
+        kf = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }];
+      }
+      shift();
+      var anim = lf.animate(kf, { duration: 760, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+      anim.onfinish = function () { show(); lf.remove(); busy = false; };
+      label();
+    }
+
+    prev.addEventListener("click", function () { go(-1); });
+    next.addEventListener("click", function () { go(1); });
+    // click/tap a side of the book to turn that way
+    book.addEventListener("click", function (e) {
+      var r = book.getBoundingClientRect();
+      go(e.clientX - r.left < r.width / 2 ? -1 : 1);
+    });
+    wrap.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { go(1); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); }
+    });
+    var sx = null;
+    book.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    book.addEventListener("touchend", function (e) {
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    });
+    full.addEventListener("click", function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (wrap.requestFullscreen) wrap.requestFullscreen();
+    });
+    document.addEventListener("fullscreenchange", function () {
+      full.textContent = document.fullscreenElement === wrap ? (s.exitLabel || "Exit full screen") : (s.fullLabel || "Full screen");
+    });
+    function remode() {
+      var page = firstPage(views[at]);
+      build(); at = viewOf(page); shape(); show();
+    }
+    if (narrow.addEventListener) narrow.addEventListener("change", remode); else narrow.addListener(remode);
+
+    build(); shape(); show();
+    return wrap;
+  }
+
   function renderStudio(p, c, root) {
-    var H = c.hero || {};
+    // no hero block: build one from the older fields (subtitle, facts, heroImage)
+    var H = c.hero || {
+      title: p.title,
+      subtitle: c.subtitle,
+      description: p.description,
+      meta: c.facts,
+      image: c.heroImage ? { src: c.heroImage, alt: c.heroImageAlt, fit: c.heroImageFit, bg: c.heroImageBg } : null
+    };
     var secs = c.sections || [];
 
     /* 01 hero */
-    var hero = make("section", "st-hero");
+    var hero = make("section", "st-hero" + (H.layout === "embed" ? " embed" : ""));   // embed: tall photo beside the text, title running over it
     hero.id = "st-01";
     var top = make("div", "st-hero-top");
     top.appendChild(stTag("01", H.kicker || labelFor[p.category] || ""));
@@ -818,8 +1039,10 @@
       hero.appendChild(note);
     }
     hero.appendChild(make("h1", "st-title", H.title || p.title));
+    // subtitleUnderTitle: subtitle sits right under the big title instead of with the description
+    if (H.subtitle && H.subtitleUnderTitle) hero.appendChild(make("p", "st-sub st-sub-top", H.subtitle));
     var body = make("div", "st-hero-body"), txt = make("div", "st-hero-text");
-    if (H.subtitle) txt.appendChild(make("p", "st-sub", H.subtitle));
+    if (H.subtitle && !H.subtitleUnderTitle) txt.appendChild(make("p", "st-sub", H.subtitle));
     if (H.description) txt.appendChild(make("p", "st-desc", H.description));
     body.appendChild(txt);
     var meta = make("dl", "st-meta");
@@ -831,7 +1054,7 @@
     });
     body.appendChild(meta);
     hero.appendChild(body);
-    hero.appendChild(stPicture(H.image, "st-hero-img"));
+    if (H.image !== false) hero.appendChild(stPicture(H.image, "st-hero-img"));   // image: false = no hero picture (e.g. a flipbook follows)
     // quick links to each section (smooth scroll)
     var index = make("nav", "st-index");
     index.setAttribute("aria-label", "Sections");
@@ -851,7 +1074,7 @@
     /* 02-08 */
     secs.forEach(function (s, i) {
       var num = two(i + 2);
-      var sec = make("section", "st-sec st-" + s.type);
+      var sec = make("section", "st-sec st-" + s.type + (s.className ? " " + s.className : ""));   // className: extra hook for per-project styles
       sec.id = "st-" + num;
 
       // reflection: text over a faded nature photo, then next project / all works
@@ -924,6 +1147,19 @@
 
       sec.appendChild(stHead(num, s));
 
+      // Section types the studio layout has no design for (carousel, compare slider, hotspots, research, cards...)
+      // use the standard builder for their content, under the studio heading, restyled by .st-legacy in style.css.
+      var STUDIO_TYPES = ["concept", "moodboard", "process", "details", "nesting", "lists", "split", "table", "gallery", "flipbook"];
+      if (STUDIO_TYPES.indexOf(s.type) < 0) {
+        var legacy = renderSection(s);
+        legacy.removeChild(legacy.firstChild);   // drop its own label/title/text; the studio heading shows them
+        legacy.className += " st-legacy";
+        sec.className += " st-has-legacy";
+        sec.appendChild(legacy);
+        root.appendChild(reveal(sec));
+        return;
+      }
+
       if (s.type === "concept") {
         if (s.problem) {
           var prob = make("div", "st-problem");
@@ -948,7 +1184,7 @@
           art.appendChild(make("p", null, ft.text));
           feats.appendChild(art);
         });
-        sec.appendChild(feats);
+        if (feats.childNodes.length) sec.appendChild(feats);
       }
 
       if (s.type === "moodboard") {
@@ -965,7 +1201,28 @@
           }
           mood.appendChild(pic);
         });
+        if (s.aside) {
+          var aside = make("div", "st-mood-aside");
+          [].concat(s.aside).forEach(function (t) { aside.appendChild(make("p", "", t)); });
+          mood.appendChild(aside);
+        }
         sec.appendChild(mood);
+        if (s.typeSpecimen) {
+          // live type specimen: one row per style, set in the real font
+          var T = s.typeSpecimen, tw2 = make("div", "st-type");
+          tw2.appendChild(make("p", "st-mini", T.title || "Typography"));
+          (T.samples || []).forEach(function (sm) {
+            var row = make("div", "st-type-row");
+            row.appendChild(make("p", "st-type-label", (T.font || "") + (sm.label ? " " + sm.label : "")));
+            var tx = make("p", "st-type-sample", sm.text || T.text || "The quick brown fox jumps over the lazy dog");
+            tx.style.fontFamily = "\"" + T.font + "\", sans-serif";
+            if (sm.weight) tx.style.fontWeight = sm.weight;
+            if (sm.settings) tx.style.fontVariationSettings = sm.settings;
+            row.appendChild(tx);
+            tw2.appendChild(row);
+          });
+          sec.appendChild(tw2);
+        }
         if (s.palette) {
           var pal = make("div", "st-palette-wrap");
           pal.appendChild(make("p", "st-mini", s.paletteTitle || "Color exploration"));
@@ -1091,8 +1348,23 @@
 
       // image(s) on one side, a list on the other
       if (s.type === "split") {
-        var sp = make("div", "st-split-grid" + (s.reverse ? " rev" : ""));
-        var sm = make("div", "st-split-media n" + (s.images || []).length);
+        if (s.lead) sec.appendChild(stPicture(s.lead, "st-split-lead"));   // optional wide image above the image + list row
+        if (s.methods) {
+          // methods: { title, items: [{ b, t }] }, a row of short labelled notes under the lead image
+          var mw = make("div", "st-methods");
+          if (s.methods.title) mw.appendChild(make("p", "st-mini", s.methods.title));
+          var mg = make("div", "st-methods-grid");
+          (s.methods.items || []).forEach(function (it) {
+            var mc = make("div", "st-method");
+            mc.appendChild(make("h3", null, it.b));
+            mc.appendChild(make("p", null, it.t));
+            mg.appendChild(mc);
+          });
+          mw.appendChild(mg);
+          sec.appendChild(mw);
+        }
+        var sp = make("div", "st-split-grid" + (s.reverse ? " rev" : "") + (s.note ? " has-note" : ""));
+        var sm = make("div", "st-split-media n" + (s.images || []).length + (s.stack ? " stack" : ""));   // stack: images one above the other
         (s.images || []).forEach(function (im) { sm.appendChild(stPicture(im)); });
         sp.appendChild(sm);
         var sl = make("div", "st-split-list");
@@ -1101,10 +1373,24 @@
         (s.list || []).forEach(function (it, j) {
           var li = make("li");
           li.appendChild(make("span", "n", two(j + 1)));
-          li.appendChild(make("span", null, it));
+          if (it && typeof it === "object") {
+            // { b: "Bold lead", t: "Explanation" }
+            var itx = make("span");
+            itx.appendChild(make("b", null, it.b));
+            itx.appendChild(document.createTextNode(it.t));
+            li.appendChild(itx);
+          } else li.appendChild(make("span", null, it));
           ol2.appendChild(li);
         });
         sl.appendChild(ol2);
+        if (s.note) {
+          // short text block under the list (e.g. "Exploring color language")
+          var nt = make("div", "st-split-note");
+          if (s.note.label) nt.appendChild(make("p", "st-mini", s.note.label));
+          if (s.note.title) nt.appendChild(make("h3", null, s.note.title));
+          (s.note.text || []).forEach(function (t) { nt.appendChild(make("p", null, t)); });
+          sl.appendChild(nt);
+        }
         sp.appendChild(sl);
         sec.appendChild(sp);
       }
@@ -1130,6 +1416,28 @@
         }
         tw.appendChild(tb);
         sec.appendChild(tw);
+        if (s.key) {
+          // optional key under the table: a small heading, then columns of { b, t } notes
+          var kw = make("div", "st-table-key");
+          if (s.keyTitle) kw.appendChild(make("p", "st-mini", s.keyTitle));
+          if (s.keyText) kw.appendChild(make("p", "st-table-key-text", s.keyText));
+          var kg = make("div", "st-lists-grid");
+          s.key.forEach(function (col) {
+            var cd = make("div", "st-list-col");
+            if (col.title) cd.appendChild(make("h3", null, col.title));
+            var ul = make("ul");
+            (col.items || []).forEach(function (it) {
+              var li = make("li");
+              if (it.b) li.appendChild(make("b", null, it.b));
+              li.appendChild(document.createTextNode(it.t || it));
+              ul.appendChild(li);
+            });
+            cd.appendChild(ul);
+            kg.appendChild(cd);
+          });
+          kw.appendChild(kg);
+          sec.appendChild(kw);
+        }
       }
 
       if (s.type === "gallery") {
@@ -1147,6 +1455,26 @@
           gal.appendChild(r);
         });
         sec.appendChild(gal);
+      }
+
+      // flipbook from page images (pages: "images/x/page-{n}.jpg" + pageCount): our own page-turning book
+      if (s.type === "flipbook" && s.pages) {
+        sec.appendChild(flipbook(s, p.title));
+      }
+      // flipbook hosted elsewhere (e.g. Heyzine): embedded page, plus a link to open it full screen
+      else if (s.type === "flipbook" && s.src) {
+        var fb = make("div", "st-flip");
+        var fr = make("iframe");
+        fr.src = s.src;
+        fr.title = s.frameTitle || (p.title + " flipbook");
+        fr.loading = "lazy";
+        fr.allowFullscreen = true;
+        fr.setAttribute("allow", "fullscreen");
+        fb.appendChild(fr);
+        sec.appendChild(fb);
+        var open = make("a", "st-flip-open", s.openLabel || "Open the book full screen ↗");
+        open.href = s.src; open.target = "_blank"; open.rel = "noopener";
+        sec.appendChild(open);
       }
 
       root.appendChild(reveal(sec));

@@ -28,16 +28,26 @@ window.SITE_CONTENT = {
   home: {
     // Each item starts on its own line in the big headline.
     headline: [
-      "INDUSTRIAL DESIGNER",
-      "+ UX/UI DESIGNER",
+      "Industrial designer",
+      "+ UX/UI designer",
       "I make things, take them apart, and figure out how they could work better."
     ],
     portrait: "images/portrait.jpg",
     portraitAlt: "Portrait of Logan Mims",
     intro: "",
-    backgroundSketches: "images/sketches-bg.jpg",   // faded drawings behind the headline. Use "" for none.
+    backgroundSketches: "images/sketches-bg-lines-red.png",   // faded drawings behind the headline (red test). Gray version: "images/sketches-bg-lines.png". Use "" for none.
+    // "Selected work" right under the headline. List case-study ids; the first one is shown largest.
+    featuredTitle: "Selected work",
+    featuredLinkLabel: "All works",
+    featured: ["hearth", "nomia", "leapfrog"],
 
     aboutTitle: "About me",
+    // Short lines shown under "About me", above the paragraphs. Use [] for none.
+    aboutSubheading: [
+      "RISD BFA in Industrial Design, expected May 2028",
+      "Minor in Nature, Culture, and Sustainability Studies",
+      "Seeking a Summer 2027 industrial design internship"
+    ],
     // One line of text per paragraph. Add or remove lines freely.
     about: [
       "I’m a designer who works where physical products meet digital interfaces. I like figuring out how things work, taking them apart, sketching possibilities, building prototypes, and seeing how an idea changes once it’s in my hands. As an Industrial Design student at RISD, I move between 3D modeling, user research, fabrication, and digital prototyping to create products and experiences that feel natural to use, whether you’re holding them or tapping through them.",
@@ -292,7 +302,8 @@ window.SITE_CONTENT = {
               { label: "Scope",      value: "Product Development" },
               { label: "Tools",      value: "Rhino, KeyShot, Adobe Photoshop" }
             ],
-            image: { src: "images/hearth-sunlight.jpg", focus: "50% 14%",
+            layout: "embed",                               // tall photo on the right with the HEARTH title running over it
+            image: { src: "images/hearth-sunlight.jpg", focus: "100% 40%",
                      alt: "HEARTH carafe standing in warm afternoon sunlight, casting a long shadow across a cream surface" }
           },
 
@@ -740,132 +751,155 @@ window.SITE_CONTENT = {
         link: "",
         caseStudy: {
           id: "pologlow",                                // page address becomes #works/pologlow
-          theme: "pologlow",                             // Syne headings (see style.css)
-          accent: "#C81D6B",                             // pink section labels, from the Pologlow title color
-          titleImage: "",
-          subtitle: "An interactive Polaroid-inspired table lamp",
-          heroImage: "images/pologlow-studio.jpg",
-          heroImageAlt: "Studio render of the Pologlow lamp: a clear curved shade over a rotating stack of photo cards on a dark base",
-          heroImageShape: "tall",
-          heroTint: false,
-          facts: [
-            { label: "Role",         value: "Industrial design, prototyping, fabrication" },
-            { label: "Timeline",     value: "6 weeks" },
-            { label: "Tools",        value: "SolidWorks, KeyShot, 3D printing" },
-            { label: "Deliverables", value: "Functional full-scale prototype, production-ready documentation, material specifications" }
-          ],
+          theme: "pologlow",                             // pink Syne title in the hero (see style.css)
+          layout: "studio",                              // same page structure as HEARTH
+
+          /* 01 HERO */
+          hero: {
+            title: "Pologlow",
+            kicker: "Industrial Design",
+            subtitle: "An interactive Polaroid-inspired table lamp",
+            description: "A table lamp that stores and displays instant photos, washing each one in a warm glow.",
+            year: "",
+            meta: [
+              { label: "Role",         value: "Industrial design, prototyping, fabrication" },
+              { label: "Timeline",     value: "6 weeks" },
+              { label: "Tools",        value: "SolidWorks, KeyShot, 3D printing" },
+              { label: "Deliverables", value: "Functional full-scale prototype, production-ready documentation, material specifications" }
+            ],
+            image: { src: "images/pologlow-studio.jpg",
+                     alt: "Studio render of the Pologlow lamp: a clear curved shade over a rotating stack of photo cards on a dark base" }
+          },
+
           sections: [
+            /* 02 OVERVIEW */
             {
-              type: "text",
+              type: "concept",
               label: "Overview",
               title: "Light meets memory",
               text: [
                 "The Pologlow is a contemporary table lamp inspired by the tactile experience of Polaroid photography. The project explores how a familiar photographic object can be transformed into an interactive lighting experience while preserving the nostalgia and physicality of instant photography."
               ],
-              figures: [
-                { src: "images/pologlow-dial-sketch.jpg",
-                  alt: "Line drawing of a hand turning the side dial of the Pologlow lamp to flip through its stack of photo cards",
-                  title: "Core challenge",
-                  text: "Collaborate with an established brand to design a tabletop lamp." }
-              ]
+              problem: {
+                image: { src: "images/pologlow-dial-sketch.jpg",
+                         alt: "Line drawing of a hand turning the side dial of the Pologlow lamp to flip through its stack of photo cards" },
+                title: "Core challenge",
+                text: [ "Collaborate with an established brand to design a tabletop lamp." ]
+              }
             },
+
+            /* 03 BRAND RESEARCH */
             {
-              type: "text",
-              label: "Brand research",
+              type: "gallery",
+              label: "Brand Research",
               title: "A small gallery for the moments you’ve captured",
               text: [
                 "Drawing on Polaroid’s visual language, the Pologlow reimagines the relationship between light and memory. This tabletop lamp doesn’t just illuminate a space, it creates a small gallery for the moments you’ve captured. Its design allows you to store and display your Polaroids, while the warm glow intentionally washes over each photo, bringing their colors and stories forward. The result is an interactive display that turns everyday illumination into a way of honoring memories."
               ],
-              image: "images/pologlow-brand.jpg",          // beside the text
-              imageAlt: "The Polaroid wordmark and rainbow stripe, softly glowing"
+              rows: [
+                [ { src: "images/pologlow-brand.jpg", alt: "The Polaroid wordmark and rainbow stripe, softly glowing" } ]
+              ]
             },
+
+            /* 04 SKETCHES - drag the divider: sketch on the left, finished card on the right */
             {
               type: "compare",
-              label: "Rough sketches and planning",
+              label: "Sketches & Planning",
               title: "Sizing the photo card",
-              softIntro: true,
               text: [
                 "Early sketch studies explored the photo frame, rotating mechanism, and compact silhouette, testing how the object could feel tactile, display-ready, and easy to use."
               ],
-              // Drag the divider: sketch on the left, finished card on the right.
               before: { src: "images/pologlow-sketch.jpg", label: "Sketch",
                         alt: "Sketch of the photo card: total film size 3.4 by 2.1 inches, photo area 2.4 by 1.8 inches" },
               after:  { src: "images/pologlow-card.jpg",   label: "Photo card",
                         alt: "Finished photo card holding a street photo inside a border of pastel squares, with two slots for the rotating axle" }
             },
+
+            /* 05 MECHANISM */
             {
-              type: "text",
-              label: "Form and mechanism ideation",
+              type: "split",
+              label: "Mechanism",
               title: "How photos rotate and latch",
-              softIntro: true,
               text: [
                 "Detail sketches exploring how photos rotate and latch (rotary axle, gear clicks, detents, or rolodex-style sleeves)."
               ],
-              figures: [
-                { src: "images/pologlow-mechanism-sketch.jpg",
-                  alt: "Notebook sketch of the rotating axle with side knobs, identical rails, and a card stopper, next to a traditional Rolodex cylinder",
-                  title: "Rotating axle",
-                  // notes taken from the sketch annotations
-                  list: [
-                    "Side knobs: increased size for more grip, and more like an old-fashioned camera",
-                    "Easy grip for rotating",
-                    "Identical rails hold each photo card",
-                    "Card stopper keeps cards from falling off",
-                    "Why it works: physics and gravity, compared with a traditional Rolodex’s complete cylinder"
-                  ] }
+              images: [
+                { src: "images/pologlow-mechanism-sketch.jpg", fit: "contain", bg: "#fff",
+                  alt: "Notebook sketch of the rotating axle with side knobs, identical rails, and a card stopper, next to a traditional Rolodex cylinder" }
+              ],
+              listTitle: "Rotating axle",
+              // notes taken from the sketch annotations
+              list: [
+                "Side knobs: increased size for more grip, and more like an old-fashioned camera",
+                "Easy grip for rotating",
+                "Identical rails hold each photo card",
+                "Card stopper keeps cards from falling off",
+                "Why it works: physics and gravity, compared with a traditional Rolodex’s complete cylinder"
               ]
             },
+
+            /* 06 FINAL DESIGN */
             {
-              type: "text",
-              label: "Final design",
+              type: "process",
+              label: "Final Design",
               title: "Built to glow",
               text: [],
-              figures: [
-                { src: "images/pologlow-glow.jpg",
-                  alt: "Render of the Pologlow lit in a dark room, light spilling through the clear shade onto the photo cards",
-                  title: "A warm wash of light",
-                  text: "When lit, the clear shade washes a warm glow over the displayed photo, bringing its colors forward like a small gallery." },
-                { src: "images/pologlow-orthographic.png",
-                  fit: "natural",                        // small CAD drawing shown at its own size
-                  alt: "Orthographic CAD views of the Pologlow: top, front, and side",
-                  title: "Orthographic views",
-                  text: "Top, front, and side views from the SolidWorks model, part of the production-ready documentation." },
-                { src: "images/pologlow-prototype.jpg",
-                  alt: "3D-printed Pologlow prototype lit from within, with a pink-framed instant photo on the front card",
-                  title: "Full-scale prototype",
-                  text: "A functional full-scale prototype, 3D printed and assembled to test the rotating photo cards and the way light falls across each photo." }
+              steps: [
+                { title: "A warm wash of light",
+                  text: "When lit, the clear shade washes a warm glow over the displayed photo, bringing its colors forward like a small gallery.",
+                  image: { src: "images/pologlow-glow.jpg",
+                           alt: "Render of the Pologlow lit in a dark room, light spilling through the clear shade onto the photo cards" } },
+                { title: "Orthographic views",
+                  text: "Top, front, and side views from the SolidWorks model, part of the production-ready documentation.",
+                  image: { src: "images/pologlow-orthographic.png", fit: "contain", bg: "#fff",
+                           alt: "Orthographic CAD views of the Pologlow: top, front, and side" } },
+                { title: "Full-scale prototype",
+                  text: "A functional full-scale prototype, 3D printed and assembled to test the rotating photo cards and the way light falls across each photo.",
+                  image: { src: "images/pologlow-prototype.jpg",
+                           alt: "3D-printed Pologlow prototype lit from within, with a pink-framed instant photo on the front card" } }
               ]
             },
+
+            /* 07 KEY FEATURES */
             {
-              type: "text",
-              label: "Key features",
+              type: "split",
+              label: "Key Features",
               title: "Made to be handled",
               text: [],
-              figures: [
-                { src: "images/pologlow-features.jpg",
-                  fit: "natural",                        // whole render shown, scaled rather than cropped
-                  alt: "Render of the Pologlow with its shade tilted back and two photo cards flipped open on the central spindle",
-                  features: [
-                    { title: "Movable shade",
-                      text: "The shade is designed with a smooth rotational mechanism that allows it to pivot up to 90 degrees, giving users full control over the direction of light. This adjustability makes it easy to angle illumination precisely to suit individual preferences." },
-                    { title: "Photo rotation",
-                      text: "Photos attached to individual cards are clipped onto a central spindle that can be manually rotated up to 180 degrees. This mechanism allows users to smoothly flip and adjust the photos, encouraging easy interaction and fluid movement during browsing or viewing." },
-                    { title: "Lighting display",
-                      text: "An overhead light is positioned to shine directly onto the photos, enhancing visibility and detail. The light is easily activated with a gentle press and emits a soft pastel glow that subtly illuminates the images without overpowering them." }
-                  ] }
+              images: [
+                { src: "images/pologlow-features.jpg", fit: "contain", bg: "#fff",
+                  alt: "Render of the Pologlow with its shade tilted back and two photo cards flipped open on the central spindle" }
+              ],
+              list: [
+                { b: "Movable shade. ", t: "The shade is designed with a smooth rotational mechanism that allows it to pivot up to 90 degrees, giving users full control over the direction of light. This adjustability makes it easy to angle illumination precisely to suit individual preferences." },
+                { b: "Photo rotation. ", t: "Photos attached to individual cards are clipped onto a central spindle that can be manually rotated up to 180 degrees. This mechanism allows users to smoothly flip and adjust the photos, encouraging easy interaction and fluid movement during browsing or viewing." },
+                { b: "Lighting display. ", t: "An overhead light is positioned to shine directly onto the photos, enhancing visibility and detail. The light is easily activated with a gentle press and emits a soft pastel glow that subtly illuminates the images without overpowering them." }
               ]
             },
+
+            /* 08 DIMENSIONS */
             {
-              type: "text",
-              label: "Reflection",
+              type: "gallery",
+              label: "Dimensions",
+              title: "Dimensioned drawing",
+              text: [],
+              rows: [
+                [ { src: "images/pologlow-dimensions.png", fit: "contain", bg: "#fff", ratio: "16 / 9",
+                    alt: "Dimensioned drawing of the Pologlow: isometric view with a 75-degree shade rotation and 180-degree dial rotation, true radii of 1.25 and 4.85, and a top view measuring 4.75 by 5.95 with a 2.76 diameter knob" } ]
+              ]
+            },
+
+            /* 09 NEXT STEPS - closing section with next project / all works */
+            {
+              type: "reflection",
+              label: "Next Steps",
               title: "Next steps",
               text: [
                 "If taken into mass production, the next step would be resolving the base for injection molding: adding draft angles, internal boss locations for the PCB and weights, and optimizing the rotary spindle for snap-fit assembly to reduce part count.",
                 "Also, because instant film emulsions are sensitive to heat and prolonged direct UV/light exposure, designing the LED enclosure required internal heat management and selecting a low-heat, diffused light source to illuminate the prints safely without degrading the photograph over time."
               ],
-              fullImage: "images/pologlow-dimensions.png",
-              fullImageAlt: "Dimensioned drawing of the Pologlow: isometric view with a 75-degree shade rotation and 180-degree dial rotation, true radii of 1.25 and 4.85, and a top view measuring 4.75 by 5.95 with a 2.76 diameter knob",
-              fullImageStyle: "drawing"                  // shown at its own size so the linework stays crisp
+              nextLabel: "Next project",
+              backLabel: "Portfolio"
             }
           ]
         }
@@ -898,8 +932,8 @@ window.SITE_CONTENT = {
               { label: "Scope",      value: "Teardown, Sketching, Foam Model, CAD, 3D Printing" },
               { label: "Tools",      value: "Rhino, Procreate, KeyShot, Vizcom" }
             ],
-            image: { src: "images/leapfrog-original-photo.jpg", fit: "contain", bg: "#fff",
-                     alt: "The original LeapFrog Mr. Pencil's Scribble, Write & Read: white and green body, small screen, alphabet keypad, and a yellow pencil stylus on a cord" }
+            image: { src: "images/leapfrog-cad-front.jpg", fit: "contain", bg: "#fff",
+                     alt: "CAD model of the redesigned LeapFrog toy from the front: wide screen recess, activity dial, speaker holes, and the Mr. Pencil stylus on its cord" }
           },
 
           sections: [
@@ -913,7 +947,7 @@ window.SITE_CONTENT = {
                 "8.6 in tall, 7.7 in wide, 14.4 oz. For ages 3+."
               ],
               images: [
-                { src: "images/leapfrog-original.jpg", fit: "contain", bg: "#F5F5F5",
+                { src: "images/leapfrog-original-photo.jpg", fit: "contain", bg: "#fff",
                   alt: "The original LeapFrog Mr. Pencil's Scribble, Write & Read: white and green body, small screen, alphabet keypad, and a pencil stylus on a cord" }
               ],
               listTitle: "Key features",
@@ -950,9 +984,21 @@ window.SITE_CONTENT = {
               label: "Changes",
               title: "Write, speak, and explore.",
               text: [],
+              stack: true,                               // sketch above the colorways
+              // text block under the list, beside the colorways image
+              note: {
+                label: "Color language",
+                title: "Exploring color language.",
+                text: [
+                  "Color studies tested the redesign in green, yellow, and red-orange colorways.",
+                  "The final direction keeps the familiar green body and adds a warm orange screen frame, a yellow-and-pink Mr. Pencil, and a color-coded activity dial, so each mode has its own color."
+                ]
+              },
               images: [
                 { src: "images/leapfrog-sketch-2.jpg", fit: "contain", bg: "#fff", ratio: "1800 / 1202",
-                  alt: "Shaded sketch of the redesign with a wide screen, activity dial, home and repeat buttons, arrows, and a side-mounted pencil" }
+                  alt: "Shaded sketch of the redesign with a wide screen, activity dial, home and repeat buttons, arrows, and a side-mounted pencil" },
+                { src: "images/leapfrog-color-studies.jpg", fit: "contain", bg: "#C4C4C4", ratio: "2048 / 1423",
+                  alt: "Color study drawings of the redesign in green, yellow, and red-orange colorways" }
               ],
               listTitle: "Design changes",
               list: [
@@ -1029,25 +1075,6 @@ window.SITE_CONTENT = {
               ]
             },
 
-            /* 08 RENDERS */
-            {
-              type: "gallery",
-              label: "Renders",
-              title: "Color and light.",
-              text: [],
-              rows: [
-                [ { src: "images/leapfrog-hero.jpg", fit: "contain", bg: "#F2F2EF", caption: "Front view",
-                    alt: "Render of the redesigned LeapFrog toy: green body, orange-framed screen, a colorful activity dial, and a pencil stylus on an orange cord" },
-                  { src: "images/leapfrog-render-angle.jpg", fit: "contain", bg: "#fff", caption: "Three-quarter view",
-                    alt: "Render of the redesign at an angle" },
-                  { src: "images/leapfrog-render-glow.jpg", fit: "contain", bg: "#7A7B76", caption: "Screen frame lit",
-                    alt: "Render of the redesign with the orange screen frame glowing" } ],
-                { title: "Color studies", images: [
-                  { src: "images/leapfrog-color-studies.jpg", fit: "contain", bg: "#C4C4C4", ratio: "2.2 / 1",
-                    alt: "Color study drawings of the redesign in green, yellow, and red-orange colorways" } ] }
-              ]
-            },
-
             /* 09 NEXT STEPS */
             {
               type: "lists",
@@ -1080,6 +1107,14 @@ window.SITE_CONTENT = {
             }
           ]
         }
+      },
+      {
+        // slim "coming soon" row inside the CAD Work panel (no image or page). Delete this block to remove it.
+        title: "More coming soon",
+        category: "id",
+        subcategory: "CAD Work",
+        placeholder: true,
+        description: "More CAD projects are in progress and will be added here soon."
       },
       {
         title: "Bentwood Felt Lamp",                     // working title; rename anytime
@@ -1186,6 +1221,8 @@ window.SITE_CONTENT = {
            Section types: "text", "carousel", "compare", "research", "cards", "journey", "images". */
         caseStudy: {
           id: "edify",                                   // page address becomes #works/edify
+          layout: "studio",                              // same page structure as HEARTH
+          theme: "edify",                                // Edify blue hero title (see style.css)
           titleImage: "images/edify-logo.png",           // logo shown instead of the title text. Use "" for plain text.
           subtitle: "Mobile tutoring platform concept",
           heroImage: "images/edify-cover.jpg",           // e.g. "images/edify-cover.jpg"
@@ -1207,7 +1244,7 @@ window.SITE_CONTENT = {
             },
             {
               type: "text",
-              beside: true,                              // sits to the right of the section above; its image goes full width below both
+              label: "Solution",
               title: "Solution",
               text: [
                 "The goal of Edify was to simplify the process of finding and booking qualified tutors for families. By creating a transparent, user-friendly platform, I aimed to help parents make more confident decisions by accurately matching each child’s unique learning needs, goals, and preferences with the right remote tutor, while giving tutors an easier way to showcase their expertise and manage their services."
@@ -1365,14 +1402,215 @@ window.SITE_CONTENT = {
                         alt: "Grayscale digital wireframes: menu, home, tutor detail, tips video, tutor profile, date and time booking, booking confirmed, and my sessions" }
             },
             {
-              type: "text",
+              type: "reflection",                        // closing section with next project / all works
               label: "Reflection",                       // small blue text above the title (optional)
               title: "What I learned",
-              background: "mesh",                        // soft blue / yellow / white color-point background. Use "" for none.
-              cover: "edify",                            // animated logo beside the text (from js/covers.js). Use "" to turn off.
               text: [
                 "Designing Edify reinforced the importance of creating solutions around real user needs rather than assumptions. Throughout the project, I learned how research, usability testing, and continuous iteration shape more thoughtful design decisions. One of the biggest challenges was balancing detailed tutor information with a clean, intuitive interface, which required multiple iterations to simplify the experience without sacrificing trust and transparency. Looking ahead, I would continue refining the personalized matching experience through additional user testing while exploring features such as progress tracking and AI-assisted tutor recommendations."
+              ],
+              nextLabel: "Next project",
+              backLabel: "Portfolio"
+            }
+          ]
+        }
+      },
+      {
+        title: "Material Catalog",
+        category: "ux",
+        description: "A pocket field guide that rates the materials RISD students use most, so a material’s whole life is as easy to see as its price.",
+        image: "images/material-catalog-cover.jpg",      // stand-in: the book's own cover. Swap for the final card image.
+        imageAlt: "Cover of the Material Catalog, The Weight of Making, with a black safety pin and two material photo swatches",
+        link: "",
+        caseStudy: {
+          id: "material-catalog",                        // page address becomes #works/material-catalog
+          layout: "studio",
+          theme: "material-catalog",                     // table + rating-color styles (see style.css)
+          hero: {
+            title: "Material Catalog",
+            layout: "embed",                             // photo beside the text, title running over it (like HEARTH)
+            subtitle: "The Weight of Making",
+            subtitleUnderTitle: true,                    // script subtitle directly under the title
+            description: "A pocket field guide that rates the materials RISD students use most, so a material’s whole life is as easy to see as its price.",
+            meta: [
+              { label: "Team",     value: "Sea Thirawat, Logan Mims, Rachel Lee" },
+              { label: "Course",   value: "NCSS Core Seminar" },
+              { label: "Timeline", value: "3 weeks" },
+              { label: "Format",   value: "Printed booklet, half-letter + digital" },
+              { label: "Tools",    value: "InDesign, Photoshop, Acrobat, Microsoft Excel" }
+            ],
+            image: { src: "images/material-catalog/printed-book.jpg",
+                     alt: "The printed Material Catalog with its dark cover, a yellow wrapping sheet printed with NCSS Core Seminar and Material Catalog, and the contents page" }
+          },
+          sections: [
+            {
+              type: "flipbook",
+              label: "The book",
+              title: "Flip through a sample of the catalog",
+              text: [
+                "A sample of the full book: the woods, wood finishes, metals, plastics, and studio resources sections."
+              ],
+              // Page images in images/material-catalog/ ({n} = 01, 02, ...). Click a side, swipe, or use the arrow keys.
+              pages: "images/material-catalog/page-{n}.jpg",
+              pageCount: 22,
+              pageWidth: 2, pageHeight: 3,               // page shape
+              backCover: true                            // last page is the back cover, shown on its own
+              // To use the Heyzine version instead, replace the four lines above with:
+              // src: "https://heyzine.com/flip-book/b2f398c8ff.html"
+            },
+            {
+              type: "lists",
+              label: "The problem",
+              className: "mc-problem",                   // three gaps in a row, then "The gap" as the conclusion (see style.css)
+              title: "We only meet a material twice",
+              text: [
+                "Once at the register, once at the trash can. Everything in between, where it was grown or mined, how it was made, and where it goes after the studio, stays invisible.",
+                "RISD students work through textiles, plastics, metals, wood, paper, foam, and paint every week. These materials take significant energy to produce and leave harmful waste behind."
+              ],
+              columns: [
+                { title: "What’s missing", items: [
+                  { b: "Connection", t: "Materials feel like ready-made products on a shelf, not things with a life of their own." },
+                  { b: "Data", t: "There’s no organized, accessible record of the materials RISD students use most, where they come from, or their environmental impact." },
+                  { b: "Know-how", t: "Few students know how to dispose of, care for, or recycle what they use." }
+                ] }
+              ],
+              callout: { title: "The gap", text: "Students choose materials every day without the information to choose them well." }
+            },
+            {
+              type: "split",
+              className: "mc-wide",                      // image full width, list below
+              label: "The idea",
+              title: "A field guide that fits in your pocket",
+              text: [
+                "Our answer was a catalog: each material researched, rated, and laid out so a student can flip to it mid-project and know what they’re working with."
+              ],
+              images: [ { src: "images/material-catalog/page-layouts.jpg", ratio: "2200 / 544", fit: "contain", bg: "#2B2519",
+                          alt: "Three catalog spreads: papers, sustainable studio resources, and woods" } ],
+              stack: true,
+              listTitle: "Inside the book",
+              list: [
+                { b: "Materials by category. ", t: "Papers, textiles, clays, woods, wood finishes, metals, and plastics, each one rated." },
+                { b: "Made to be carried. ", t: "Portable and quick to reference at the bench or in the shop." },
+                { b: "A resources section. ", t: "Classes, on-campus spaces, clubs, and local organizations that help students work more sustainably." },
+                { b: "A working prototype. ", t: "For this first edition, we chose materials based on what we use ourselves." }
               ]
+            },
+            {
+              type: "carousel",                          // slide between the references (arrows, swipe, or arrow keys)
+              className: "mc-inspo",                     // same-height slides (see style.css)
+              label: "Inspiration",
+              title: "Part field guide, part gallery",
+              text: [
+                "I didn’t want the catalog to read like a spec sheet. It needed to be a place for information and research, but also a place for artistic inspiration.",
+                "So I pulled design elements from museum and product catalogs, where every object is treated as something worth a closer look: photographs cut out and set loose on the page, numbered captions, collage layouts, and open space that lets each piece stand on its own."
+              ],
+              ariaLabel: "Reference images",
+              // Reference images (other people's work), collected as inspiration
+              slides: [
+                { src: "images/material-catalog/inspo-2.jpg", caption: "Case Maker, Dora Lazarevic",
+                  alt: "Poster of cut-out antique furniture and clocks scattered across a white page, titled Case Maker" },
+                { src: "images/material-catalog/inspo-4.jpg", caption: "Utsuwa, magazine collection spread",
+                  alt: "Magazine spread of cut-out ceramic bowls, cups, and plates with small numbered captions" },
+                { src: "images/material-catalog/inspo-3.jpg", caption: "Exhibition poster, ten",
+                  alt: "Numbered objects, from a cutting board to a teapot and an apron, linked by thin lines on a white poster" },
+                { src: "images/material-catalog/inspo-1.jpg", caption: "DCW Side Chair poster, ITSARDILIM",
+                  alt: "Poster for the Eames DCW Side Chair with large photos and a column of text on a cream grid" },
+                { src: "images/material-catalog/inspo-7.jpg", caption: "Art reference book spreads",
+                  alt: "Two book spreads with a large object photo surrounded by labeled callouts and short captions" },
+                { src: "images/material-catalog/inspo-5.jpg", caption: "Product catalog spreads",
+                  alt: "Three product catalog spreads showing notebooks, magnets, bookmarks, and tags" },
+                { src: "images/material-catalog/inspo-6.jpg", caption: "Tile sample catalog",
+                  alt: "Open catalog with grids of stone and wood tile samples beside room photos" }
+              ]
+            },
+            {
+              type: "table",
+              className: "mc-rating",                    // green / yellow / red dots on the key (see style.css)
+              label: "The rating",
+              title: "Four questions for every material",
+              text: [
+                "To compare a plywood with a polyurethane, we needed one system. Each material is scored from 1 to 5 on four criteria, and its final rating is the average of the four."
+              ],
+              columns: ["", "Criterion", "1 means", "5 means"],
+              rows: [
+                ["S", "Sourcing & manufacturing", "High-energy chemical bonding, deforestation-linked or uncertified long-haul supply chains", "Well-regulated domestic or regional sourcing, minimal processing energy"],
+                ["B", "Biodegradability", "Non-biodegradable or toxic leachates", "100% untreated organic matter, safe for mulching or soil"],
+                ["C", "Composition", "Petroleum or synthetic-dominant", "100% natural material"],
+                ["E", "Ethics & governance", "Trade violations, illegal logging, toxic worker exposure", "Strict labor and forestry oversight, non-hazardous fabrication"]
+              ],
+              // color key under the table
+              keyTitle: "Green, yellow, red",
+              keyText: "Every score is color-coded, so a student can tell at a glance whether a material is a safe default or one to think twice about.",
+              key: [
+                { title: "4.0 – 5.0", items: [ { b: "Low impact. ", t: "Natural, responsibly sourced, non-toxic to work with, and cleanly compostable or salvageable." } ] },
+                { title: "2.5 – 3.9", items: [ { b: "Use with care. ", t: "Moderately responsible sourcing. Reuse scraps carefully and use standard protection in the studio." } ] },
+                { title: "1.0 – 2.4", items: [ { b: "High impact. ", t: "Heavily synthetic, hazardous fumes or dust, no compostable end of life, or tied to severe environmental damage." } ] }
+              ]
+            },
+            {
+              type: "split",
+              label: "The research",
+              className: "mc-research",                  // smaller research-table image (see style.css)
+              lead: { src: "images/material-catalog/studio.jpg", ratio: "1540 / 770",
+                      alt: "Students talking around a shared worktable in a brick-walled studio, surrounded by shelves of materials and tools" },
+              methods: {
+                title: "How we researched",
+                items: [
+                  { b: "Interviews", t: "We talked with the head technicians of several shops to learn how they already cut down on material waste, and how students are taught about materials today." },
+                  { b: "Studio inspections", t: "We looked inside studio trash cans to see what actually gets thrown away, and how." },
+                  { b: "Online research", t: "We drew on material databases and Ansys Granta EduPack to fill in where each material comes from and what happens to it after use." }
+                ]
+              },
+              title: "Starting in the studio, working outward",
+              images: [ { src: "images/material-catalog/research-table.jpg", ratio: "1400 / 1525",
+                          alt: "Research table rows for Eastern White Pine and Domestic Poplar, with uses, origin, disposal, better alternative, and a 4.75 out of 5 rating" } ],
+              listTitle: "For each material we tracked",
+              list: [
+                { b: "Main uses. ", t: "What it’s used for, and which departments use it." },
+                { b: "Origin. ", t: "Where it comes from and how it travels." },
+                { b: "After use. ", t: "How to dispose of it, recycle it, or compost it." },
+                { b: "A better alternative. ", t: "What to reach for instead." },
+                { b: "Final rating. ", t: "The four sub-scores and their average." }
+              ]
+            },
+            {
+              type: "moodboard",
+              label: "Book design",
+              // aside: text set beside the images instead of in the section heading
+              aside: [
+                "Half-letter size, so it travels. A collage style in muted, natural tones and textures, echoing the materials themselves. Pages are color-coded by material, with a bookmark to help you find your place."
+              ],
+              items: [
+                { src: "images/material-catalog/printed-spread.jpg", size: "lg", ratio: "1500 / 816", caption: "Initial draft",
+                  alt: "Paper spread: eight papers drawn as simple icons, each with a rating out of 5 and a green, yellow, or red dot" }
+              ],
+              // Typeface, shown as live text (Recursive, loaded in index.html). CASL 0 = Linear, slnt -15 = italic.
+              typeSpecimen: {
+                title: "Typeface",
+                font: "Recursive",
+                text: "The quick brown fox jumps over the lazy dog",
+                samples: [
+                  { label: "Sans Linear Light Italic", weight: 300, settings: "'CASL' 0, 'MONO' 0, 'slnt' -15" },
+                  { label: "Sans Linear Regular",      weight: 400, settings: "'CASL' 0, 'MONO' 0, 'slnt' 0" },
+                  { label: "Sans Linear Italic",       weight: 400, settings: "'CASL' 0, 'MONO' 0, 'slnt' -15" }
+                ]
+              },
+              paletteTitle: "Palette",
+              palette: [
+                { name: "Paper",  color: "#F4ECC7" },
+                { name: "Clay",   color: "#E5B688" },
+                { name: "Olive",  color: "#827E3E" },
+                { name: "Forest", color: "#263123" }
+              ]
+            },
+            {
+              type: "reflection",
+              label: "What’s next",
+              title: "A first edition",
+              text: [
+                "This catalog is a prototype built from the materials we use ourselves. If we continued, we’d add more materials, talk directly with suppliers to understand how they source and manufacture, and explore versions written for specific majors."
+              ],
+              nextLabel: "Next project",
+              backLabel: "Portfolio"
             }
           ]
         }
