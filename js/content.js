@@ -1141,6 +1141,7 @@ window.SITE_CONTENT = {
           ],
           sections: [
             {
+              hidden: true,                              // no sketches yet: add them below, then delete this line
               type: "images",
               label: "Initial sketches",
               title: "Early ideas",
