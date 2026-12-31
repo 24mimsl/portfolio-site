@@ -3,13 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portfolio</title>
+<title>Logan Mims — Industrial &amp; UI/UX Design</title>
+<meta name="description" content="Portfolio of Logan Mims, an industrial and UX/UI designer studying at RISD. Case studies in outdoor gear, soft goods, lighting, toys, and digital products.">
+<!-- Link preview: what shows when the site is shared in a text, email, or LinkedIn post -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://logan-mims.com/">
+<meta property="og:title" content="Logan Mims — Industrial &amp; UI/UX Design">
+<meta property="og:description" content="Portfolio of Logan Mims, an industrial and UX/UI designer studying at RISD. Case studies in outdoor gear, soft goods, lighting, toys, and digital products.">
+<meta property="og:image" content="https://logan-mims.com/images/share-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HEARTH, a sage green insulated camping carafe, in warm sunlight">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Lexend+Zetta:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Syne:wght@600..800&family=Pinyon+Script&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip-link" id="skipLink" href="#main">Skip to content</a>
 <!-- Everything below is filled in from js/content.js. Edit that file, not this one. -->
 <header>
   <a class="brand" id="brand" href="#home"><img id="logo" alt=""><span id="brandName"></span></a>
@@ -17,7 +29,7 @@
   <button class="contact-btn" id="openContact"></button>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section id="page-home">
     <div class="hero">
       <div class="sketches" id="sketches" aria-hidden="true"></div>
@@ -41,7 +53,7 @@
   </section>
 
   <section id="page-works" hidden>
-    <h2 class="page-title" id="worksTitle"></h2>
+    <h1 class="page-title" id="worksTitle"></h1>
     <div class="filters" id="filters" role="group" aria-label="Filter works"></div>
     <div class="grid" id="grid"></div>
   </section>

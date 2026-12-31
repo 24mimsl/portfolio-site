@@ -173,7 +173,6 @@ window.SITE_CONTENT = {
               type: "text",
               label: "",                                 // no small heading above the title
               title: "The solution",
-              fullWidth: true,
               text: [
                 "The Maker’s Wrap opens flat into two denim panels joined by a single gathered neck strap. One panel carries a ruffled edge and a pocket, the other a wrap-around front with a grommet for the tie, so when it’s on, the two halves overlap across the body and the long twill tape pulls everything close at the waist."
               ],
@@ -262,7 +261,6 @@ window.SITE_CONTENT = {
               type: "text",
               label: "Reflection",
               title: "",                                 // big heading removed (was "What I learned")
-              fullWidth: true,                           // text spans the whole page width
               text: [
                 "Sewing a wrapped garment showed me how much a flat pattern changes once it’s on a body. Small changes to the overlap and the strap length made a big difference in how the apron moved, and binding every curved edge taught me patience and precision with bias tape.",
                 "Next, I’d test the apron with artists across different studios, add a towel loop and a second tool pocket, and try a waxed or water-resistant denim that holds up better to paint and wet materials."

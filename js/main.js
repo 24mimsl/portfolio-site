@@ -139,7 +139,7 @@
     else if (!(prev && prev.category === p.category && prev.subcategory === p.subcategory)) {
       subGroup = make("div", "works-group");
       subGroup.dataset.category = p.category;
-      subGroup.appendChild(make("h3", "works-sub", p.subcategory));
+      subGroup.appendChild(make("h2", "works-sub", p.subcategory));
       $("grid").appendChild(subGroup);
       subHeads.push(subGroup);
     }
@@ -148,7 +148,7 @@
       var more = make("div", "works-more");
       more.dataset.category = p.category;
       var mt = make("div");
-      mt.appendChild(make("h3", null, p.title));
+      mt.appendChild(make("h2", null, p.title));
       if (p.description) mt.appendChild(make("p", null, p.description));
       more.appendChild(mt);
       (subGroup || $("grid")).appendChild(more);
@@ -189,7 +189,7 @@
       thumb.appendChild(badge);
     }
     fig.appendChild(thumb);
-    fig.appendChild(make("h3", null, p.title));
+    fig.appendChild(make("h2", null, p.title));
     fig.appendChild(make("p", "kind", labelFor[p.category] || p.category));
     fig.appendChild(make("p", null, p.description));
     if (p.comingSoon) {
@@ -459,7 +459,7 @@
   }
 
   function renderSection(s) {
-    var sec = make("section", "cs-section t-" + s.type + (s.softIntro ? " soft-intro" : "") + (s.fullWidth ? " full-width" : "") + (s.background ? " bg-" + s.background : ""));
+    var sec = make("section", "cs-section t-" + s.type + (s.softIntro ? " soft-intro" : "") + (s.background ? " bg-" + s.background : ""));
     var body = make("div", "cs-text");
     if (s.label) body.appendChild(make("p", "cs-label", s.label));
     if (s.title) body.appendChild(make("h2", null, s.title));   // title: "" leaves the big heading out
@@ -1635,6 +1635,18 @@
     });
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", show);
+  window.addEventListener("hashchange", function () {
+    show();
+    // move keyboard and screen reader focus to the new page's title
+    var title = document.querySelector("main > :not([hidden]) h1") || $("main");
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  });
+  // the URL hash picks the page, so the skip link moves focus itself instead of changing the hash
+  $("skipLink").addEventListener("click", function (e) {
+    e.preventDefault();
+    $("main").focus({ preventScroll: true });
+    $("main").scrollIntoView();
+  });
   show();
 })();
