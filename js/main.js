@@ -12,6 +12,29 @@
     return e;
   }
 
+  /* ----- photos: use the smaller WebP copies listed in js/images.js -----
+     setPhoto(img, "images/x.jpg")            the browser picks the size that fits the screen
+     setPhoto(img, "images/x.jpg", "100vw")   ...when the photo is shown wider than about 60% of the window
+     photoUrl("images/x.jpg")                 one full-size copy, for backgrounds and images shown at their own size
+     Phones ask for 67vw, not 100vw: their screens are so dense that the extra pixels cannot be seen.
+     Photos that aren't in the list load as they are. */
+  var PHOTOS = window.SITE_IMAGES || {};
+  function copyOf(src, w) { return src.replace(/^images\//, "images/web/").replace(/\.\w+$/, "-" + w + ".webp"); }
+  function photoUrl(src) {
+    var p = PHOTOS[src];
+    return p && p[1].indexOf(p[0]) >= 0 ? copyOf(src, p[0]) : src;
+  }
+  function setPhoto(img, src, desktop) {
+    var p = PHOTOS[src];
+    if (p) {
+      var set = p[1].map(function (w) { return copyOf(src, w) + " " + w + "w"; });
+      if (p[1].indexOf(p[0]) < 0) set.push(src + " " + p[0] + "w");
+      img.sizes = "(max-width: 760px) 67vw, " + (desktop || "60vw");
+      img.srcset = set.join(", ");
+    }
+    img.src = src;
+  }
+
   /* ----- header, nav, footer ----- */
   document.title = S.name + (S.role ? " — " + S.role : "");
   $("logo").src = S.logo;
@@ -42,10 +65,10 @@
     } else span.textContent = line;
     $("headline").appendChild(span);
   });
-  $("portrait").src = H.portrait;
+  setPhoto($("portrait"), H.portrait, "30vw");
   $("portrait").alt = H.portraitAlt || "";
   $("intro").textContent = H.intro;
-  if (H.backgroundSketches) $("sketches").style.backgroundImage = "url('" + H.backgroundSketches + "')";
+  if (H.backgroundSketches) $("sketches").style.backgroundImage = "url('" + photoUrl(H.backgroundSketches) + "')";
   $("aboutTitle").textContent = H.aboutTitle;
   if (H.aboutSubheading && H.aboutSubheading.length) {
     var sub = make("ul", "about-sub");
@@ -165,7 +188,7 @@
       animateCover(thumb.firstElementChild, fig);
     } else if (p.image) {
       var img = make("img");
-      img.src = p.image; img.alt = p.imageAlt || p.title; img.loading = "lazy";
+      setPhoto(img, p.image); img.alt = p.imageAlt || p.title; img.loading = "lazy";
       if (p.imagePosition) img.style.objectPosition = p.imagePosition;
       if (p.imageFit === "contain") {
         // whole photo shown, with a blurred copy filling the empty sides
@@ -173,7 +196,7 @@
         if (p.imageBackground) thumb.style.background = p.imageBackground;   // solid color instead of the blur
         else {
           var fill = make("span", "thumb-fill");
-          fill.style.backgroundImage = "url(\"" + p.image + "\")";
+          fill.style.backgroundImage = "url(\"" + photoUrl(p.image) + "\")";
           thumb.appendChild(fill);
         }
       }
@@ -251,7 +274,7 @@
       }
       var img = make("img");
       // featuredImage: optional still for this home grid (e.g. for cards that use an animated cover)
-      img.src = p.featuredImage || p.image; img.alt = p.featuredImageAlt || p.imageAlt || p.title; img.loading = i === 0 ? "eager" : "lazy";
+      setPhoto(img, p.featuredImage || p.image); img.alt = p.featuredImageAlt || p.imageAlt || p.title; img.loading = i === 0 ? "eager" : "lazy";
       if (p.imagePosition) img.style.objectPosition = p.imagePosition;
       frame.appendChild(img);
       a.appendChild(frame);
@@ -276,7 +299,7 @@
     var box = make("div", "thumb cs-img");
     if (src) {
       var img = make("img");
-      img.src = src; img.alt = alt || ""; img.loading = "lazy";
+      setPhoto(img, src); img.alt = alt || ""; img.loading = "lazy";
       box.appendChild(img);
     } else {
       box.className = "thumb cs-img empty";
@@ -307,7 +330,7 @@
   function hotspotFigure(s) {
     var H = s.hotspots, wrap = make("div", "cs-hotspots"), stage = make("div", "hs-stage");
     var img = make("img");
-    img.src = s.image; img.alt = s.imageAlt || ""; img.loading = "lazy";
+    setPhoto(img, s.image); img.alt = s.imageAlt || ""; img.loading = "lazy";
     stage.appendChild(img);
     var spot = make("div", "hs-spot");
     spot.setAttribute("aria-hidden", "true");
@@ -361,7 +384,7 @@
     var items = slides.map(function (sl, i) {
       var fig = make("figure", "car-slide");
       var img = make("img");
-      img.src = sl.src; img.alt = sl.alt || sl.caption || ""; img.loading = "lazy";
+      setPhoto(img, sl.src); img.alt = sl.alt || sl.caption || ""; img.loading = "lazy";
       fig.appendChild(img);
       fig.appendChild(make("figcaption", null, (i + 1) + ". " + (sl.caption || "")));
       track.appendChild(fig);
@@ -413,7 +436,7 @@
     var wrap = make("div", "cs-compare"), stage = make("div", "cmp-stage");
     function layer(im, cls) {
       var box = make("div", "cmp-layer " + cls), img = make("img");
-      img.src = im.src; img.alt = im.alt || im.label || ""; img.loading = "lazy";
+      img.src = photoUrl(im.src); img.alt = im.alt || im.label || ""; img.loading = "lazy";
       box.appendChild(img);
       box.appendChild(make("span", "cmp-tag", im.label));
       return box;
@@ -482,7 +505,7 @@
             return;
           }
           var img = make("img");
-          img.src = pi.src; img.alt = pi.alt || ""; img.loading = "lazy";
+          if (f.fit) img.src = photoUrl(pi.src); else setPhoto(img, pi.src); img.alt = pi.alt || ""; img.loading = "lazy";
           fig.appendChild(img);
         });
         if (f.title) txt.appendChild(make("h3", null, f.title));
@@ -519,7 +542,7 @@
     // full-width image; can follow a side image (it spans both columns)
     if (s.fullImage) {
       var full = make("figure", "cs-full" + (s.fullImageStyle ? " " + s.fullImageStyle : "")), fimg = make("img");
-      fimg.src = s.fullImage; fimg.alt = s.fullImageAlt || ""; fimg.loading = "lazy";
+      if (/drawing/.test(s.fullImageStyle || "")) fimg.src = photoUrl(s.fullImage); else setPhoto(fimg, s.fullImage, "100vw"); fimg.alt = s.fullImageAlt || ""; fimg.loading = "lazy";
       full.appendChild(fimg);
       sec.appendChild(full);
     }
@@ -545,7 +568,7 @@
     }
     if (s.type === "carousel") {
       sec.appendChild(carousel(s.slides || [], s.ariaLabel));
-      if (s.image) { var shot = picture(s.image, s.imageAlt); shot.className += " car-after"; sec.appendChild(shot); }
+      if (s.image) { var shot = picture(s.image, s.imageAlt); shot.className += " car-after"; shot.firstChild.sizes = "100vw"; sec.appendChild(shot); }
     }
     if (s.type === "compare") sec.appendChild(compare(s.before, s.after));
     if (s.type === "cards" && (s.screens || s.palette)) {
@@ -555,7 +578,7 @@
         var row = make("div", "show-screens");
         s.screens.forEach(function (sc) {
           var img = make("img");
-          img.src = sc.src; img.alt = sc.alt || ""; img.loading = "lazy";
+          setPhoto(img, sc.src, "30vw"); img.alt = sc.alt || ""; img.loading = "lazy";
           row.appendChild(img);
         });
         vis.appendChild(row);
@@ -664,7 +687,7 @@
       s.steps.forEach(function (st, i) {
         var c = 2 * i + 1;
         var pic = make("div", "flow-img" + (st.fit ? " " + st.fit : "")), img = make("img");
-        img.src = st.src; img.alt = st.alt || ""; img.loading = "lazy";
+        setPhoto(img, st.src, "40vw"); img.alt = st.alt || ""; img.loading = "lazy";
         pic.appendChild(img);
         pic.style.setProperty("--c", c);
         var cap = make("div", "flow-cap");
@@ -690,7 +713,7 @@
       gridF.style.setProperty("--n", (s.images || []).length);
       (s.images || []).forEach(function (im) {
         var img = make("img");
-        img.src = im.src; img.alt = im.alt || ""; img.loading = "lazy";
+        setPhoto(img, im.src); img.alt = im.alt || ""; img.loading = "lazy";
         if (im.position) img.style.objectPosition = im.position;
         if (im.square) img.className = "square";   // sharp corners instead of rounded
         gridF.appendChild(img);
@@ -709,7 +732,7 @@
     }
     // full-width photo with the title and text set on top of it
     if (s.type === "banner") {
-      sec.style.backgroundImage = "linear-gradient(150deg,rgba(14,20,36,.72),rgba(14,20,36,.1) 55%), url(\"" + s.image + "\")";
+      sec.style.backgroundImage = "linear-gradient(150deg,rgba(14,20,36,.72),rgba(14,20,36,.1) 55%), url(\"" + photoUrl(s.image) + "\")";
       if (s.position) sec.style.backgroundPosition = s.position;
       if (s.imageAlt) { sec.setAttribute("role", "img"); sec.setAttribute("aria-label", s.imageAlt + ". " + s.title); }
     }
@@ -725,7 +748,7 @@
     hero.appendChild(ghost);
     if (c.year) hero.appendChild(make("p", "ed-year", c.year));
     var img = make("img", "ed-photo");
-    img.src = c.heroImage; img.alt = c.heroImageAlt || "";
+    img.src = photoUrl(c.heroImage); img.alt = c.heroImageAlt || "";
     hero.appendChild(img);
     var intro = make("div", "ed-intro");
     intro.appendChild(make("p", "kind", labelFor[p.category] || p.category));
@@ -806,14 +829,16 @@
       img.style.left = left + "px"; img.style.top = top + "px";
     }
     img.classList.add("cropped");
-    if (img.complete) fit(); else img.addEventListener("load", fit);
+    img.addEventListener("load", fit);   // also runs when the browser switches to another size
+    fit();
     if ("ResizeObserver" in window) new ResizeObserver(fit).observe(frame);
     else window.addEventListener("resize", fit);
   }
 
   // one image (or a labeled placeholder when src is "")
   // im: { src, alt, caption, fig, focus: "50% 20%", zoom: 2, fit: "contain", bg, file, hint, ratio }
-  function stPicture(im, cls) {
+  // vw: how much of the window the photo needs on desktop (60 unless given)
+  function stPicture(im, cls, vw) {
     im = im || {};
     var fig = make("figure", "st-img" + (cls ? " " + cls : ""));
     var frame;
@@ -824,7 +849,8 @@
     } else {
       frame = make("div", "st-frame" + (im.fit === "contain" ? " contain" : ""));
       var img = make("img");
-      img.src = im.src; img.alt = im.alt || ""; img.loading = "lazy";
+      // big rows and zoomed-in crops need more pixels than the default
+      setPhoto(img, im.src, Math.round(/hero|closing|m-full|wide/.test(cls || "") ? 100 * (im.zoom || 1) : (vw || 60) * (im.zoom || 1)) + "vw"); img.alt = im.alt || ""; img.loading = "lazy";
       if (im.bg) frame.style.background = im.bg;
       if (im.ratio) { frame.style.aspectRatio = im.ratio; frame.style.height = "auto"; }   // e.g. "1100 / 274": keep the image's own shape
       var f = (im.focus || "50% 50%").split(" ").map(function (v) { return parseFloat(v) / 100; });
@@ -915,11 +941,11 @@
     function pic(i) {
       if (i == null || !pages[i]) return null;
       var im = make("img");
-      im.src = pages[i]; im.alt = "Page " + (i + 1); im.draggable = false;
+      setPhoto(im, pages[i], "50vw"); im.alt = "Page " + (i + 1); im.draggable = false;
       return im;
     }
     function fill(slot, i) { slot.textContent = ""; var im = pic(i); if (im) slot.appendChild(im); slot.classList.toggle("blank", !im); }
-    function preload(v) { (views[v] || []).forEach(function (i) { if (i != null) { var im = new Image(); im.src = pages[i]; } }); }
+    function preload(v) { (views[v] || []).forEach(function (i) { if (i != null) { var im = new Image(); setPhoto(im, pages[i], "50vw"); } }); }
     function shape() {
       var single = narrow.matches;
       wrap.classList.toggle("single", single);
@@ -1118,7 +1144,7 @@
         if (s.background) {
           var bg = make("div", "st-refl-bg");
           bg.setAttribute("aria-hidden", "true");
-          bg.style.backgroundImage = "url(\"" + s.background + "\")";
+          bg.style.backgroundImage = "url(\"" + photoUrl(s.background) + "\")";
           if (s.backgroundPosition) bg.style.backgroundPosition = s.backgroundPosition;
           if (s.backgroundZoom) bg.style.backgroundSize = (s.backgroundZoom * 100) + "% auto";
           sec.appendChild(bg);
@@ -1200,7 +1226,7 @@
         if (s.problem) {
           var prob = make("div", "st-problem");
           var art0 = make("div", "st-problem-art");
-          var pimg = make("img"); pimg.src = s.problem.image.src; pimg.alt = s.problem.image.alt || "";
+          var pimg = make("img"); setPhoto(pimg, s.problem.image.src); pimg.alt = s.problem.image.alt || "";
           art0.appendChild(pimg);
           prob.appendChild(art0);
           var ptxt = make("div", "st-problem-text");
@@ -1226,7 +1252,7 @@
         var mood = make("div", "st-mood" + (s.collage ? " st-collage" : ""));
         (s.items || []).forEach(function (it, j) {
           it.fig = it.fig || "Fig. " + (j + 1);
-          var pic = stPicture(it, "m-" + (it.size || "md"));
+          var pic = stPicture(it, "m-" + (it.size || "md"), it.size === "lg" ? 80 : 60);
           if (s.collage && it.at) {
             // at: [first column, last column + 1, first row, last row + 1] on a 12-column grid
             pic.style.gridColumn = it.at[0] + " / " + it.at[1];
@@ -1285,9 +1311,9 @@
             // several images stacked in the space of one (e.g. two CAD views)
             var stack = make("div", "st-stack");
             stack.style.setProperty("--rows", st.images.length);
-            st.images.forEach(function (im) { stack.appendChild(stPicture(im)); });
+            st.images.forEach(function (im) { stack.appendChild(stPicture(im, "", 40)); });
             li.appendChild(stack);
-          } else li.appendChild(stPicture(st.image));
+          } else li.appendChild(stPicture(st.image, "", 50));
           li.appendChild(make("h3", null, st.title));
           if (st.text) li.appendChild(make("p", null, st.text));
           ol.appendChild(li);
@@ -1298,7 +1324,7 @@
       if (s.type === "details") {
         var wrap = make("div", "st-anatomy"), legend = make("ol", "st-legend");
         var stage = make("div", "st-stage"), shot = make("img");
-        shot.src = s.image.src; shot.alt = s.image.alt || ""; shot.loading = "lazy";
+        setPhoto(shot, s.image.src); shot.alt = s.image.alt || ""; shot.loading = "lazy";
         if (s.image.bg) stage.style.background = s.image.bg;
         stage.appendChild(shot);
         var dots = [], items = [];
@@ -1400,7 +1426,7 @@
         }
         var sp = make("div", "st-split-grid" + (s.reverse ? " rev" : "") + (s.note ? " has-note" : ""));
         var sm = make("div", "st-split-media n" + (s.images || []).length + (s.stack ? " stack" : ""));   // stack: images one above the other
-        (s.images || []).forEach(function (im) { sm.appendChild(stPicture(im)); });
+        (s.images || []).forEach(function (im) { sm.appendChild(stPicture(im, /mc-wide/.test(s.className || "") ? "wide" : "")); });
         sp.appendChild(sm);
         var sl = make("div", "st-split-list");
         if (s.listTitle) sl.appendChild(make("p", "st-mini", s.listTitle));
@@ -1485,7 +1511,7 @@
           }
           var r = make("div", "st-row n" + Math.min(row.length, 4));
           if (row.length === 2 && wide++ % 2) r.className += " alt";   // two-image rows alternate their wide side
-          row.forEach(function (im) { r.appendChild(stPicture(im)); });
+          row.forEach(function (im) { r.appendChild(stPicture(im, row.length === 1 ? "wide" : "", row.length > 2 ? 120 / row.length : 60)); });
           gal.appendChild(r);
         });
         sec.appendChild(gal);
@@ -1565,7 +1591,7 @@
     if (c.heroBackground) {
       // photo behind the header, darkened so the title stays readable
       hero.className += " has-bg";
-      hero.style.backgroundImage = "linear-gradient(rgba(24,14,8,.62),rgba(24,14,8,.62)), url(\"" + c.heroBackground + "\")";
+      hero.style.backgroundImage = "linear-gradient(rgba(24,14,8,.62),rgba(24,14,8,.62)), url(\"" + photoUrl(c.heroBackground) + "\")";
     }
     var heroPic = picture(c.heroImage, c.heroImageAlt, "Add a cover image");
     if (c.heroImage && c.heroTint) heroPic.className += " tinted";

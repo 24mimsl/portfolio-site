@@ -257,7 +257,7 @@ main{max-width:var(--page-width);margin:0 auto;padding:clamp(28px,6vw,72px) clam
 .cs-hero.has-bg .cs-facts{border-top-color:rgba(255,247,239,.25)}
 .cs-hero.has-bg .cs-img{border-color:rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .fig-text h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
-.fig-text p{margin:0}
+.fig-text p{margin:0;max-width:var(--measure)}
 .fig-text ul{margin:0;padding-left:20px}
 .fig-feature+.fig-feature{margin-top:clamp(20px,3vw,32px);padding-top:clamp(20px,3vw,32px);border-top:1px solid var(--line)}
 .fig-feature h4{margin:0 0 8px;font:600 clamp(19px,2vw,22px)/1.2 var(--font-heading);color:var(--cs-label,var(--ink))}
@@ -554,7 +554,7 @@ body.studio-page .to-top:hover{background:#2E3327}
 .st-head .st-tag{grid-column:1/4;align-self:start;padding-top:.9em}
 .st-head-main{grid-column:4/13}
 .st-head h2{font:400 clamp(34px,4.6vw,64px)/1.02 var(--font-heading);letter-spacing:-.035em;max-width:17ch}
-.st-head-main p{margin:22px 0 0;max-width:38em;font-size:17px;line-height:1.65;color:var(--st-muted)}
+.st-head-main p{margin:22px 0 0;max-width:var(--measure);font-size:17px;line-height:1.65;color:var(--st-muted)}
 
 /* 02 concept: three features, staggered */
 .st-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
@@ -700,7 +700,7 @@ body.studio-page .to-top:hover{background:#2E3327}
 .st-refl-bg{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat;opacity:.3;filter:saturate(.85)}  /* raise .3 to show more of the photo */
 .st-refl-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#F7F4EE 0%,rgba(247,244,238,0) 30%,rgba(247,244,238,0) 70%,#E7E3D6 100%)}
 .st-refl-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2.4vw,32px)}
-.st-refl-body p{grid-column:4/11;margin:0 0 1.1em;font-size:18px;line-height:1.7;color:#3E4237}
+.st-refl-body p{grid-column:4/11;max-width:var(--measure);margin:0 0 1.1em;font-size:18px;line-height:1.7;color:#3E4237}
 .st-reflection .st-next{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2.4vw,32px);margin-top:clamp(48px,6vw,80px)}
 .st-reflection .st-next a{grid-column:4/13;border-color:rgba(75,82,63,.28)}
 .st-reflection .st-head h2{color:var(--st-sage-deep)}

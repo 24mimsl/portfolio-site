@@ -46,6 +46,12 @@ COMMON EDITS (all in js/content.js)
     Replace images/portrait.jpg or images/logo.png with a new file of the same
     name, or change the path in content.js.
 
+  Replace a project photo
+    The site shows smaller copies of the project photos (images/web, listed in
+    js/images.js) so pages load faster. If you save a new photo over an old
+    one, delete its line in js/images.js, or the old photo will keep showing.
+    New photos with new names need nothing extra.
+
   Remove the faded drawings behind the headline
     Set backgroundSketches to "" in content.js.
 
