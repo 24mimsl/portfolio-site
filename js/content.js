@@ -39,7 +39,8 @@ window.SITE_CONTENT = {
     // "Selected work" right under the headline. List case-study ids; the first one is shown largest.
     featuredTitle: "Selected work",
     featuredLinkLabel: "All works",
-    featured: ["hearth", "nomia", "leapfrog"],
+    // With four ids the grid becomes two rows: big + small, then small + big (the 4th is shown large).
+    featured: ["hearth", "nomia", "leapfrog", "edify"],
 
     aboutTitle: "About me",
     // Short lines shown under "About me", above the paragraphs. Use [] for none.
@@ -181,7 +182,7 @@ window.SITE_CONTENT = {
               fullImageStyle: "photo"
             },
             {
-              type: "goals",                             // text left, numbered boxes right
+              type: "goals",                             // text left, outlined boxes right
               label: "Concept",
               title: "A wrap, not a bib",
               text: [
@@ -251,7 +252,7 @@ window.SITE_CONTENT = {
             {
               type: "banner",                            // full-width photo with the text on top
               label: "In use",
-              title: "Made for the mess.",
+              title: "Made for the mess",
               text: [],
               image: "images/apron-worn.jpg",
               imageAlt: "Wearing the denim wrap apron in the shop while shaping a foam block with a rasp",
@@ -312,7 +313,7 @@ window.SITE_CONTENT = {
             {
               type: "concept",
               label: "Concept",
-              title: "One vessel to carry, pour, and share.",
+              title: "A camp carafe and its cup in one object",
               text: [
                 "HEARTH combines a camp carafe and its cup in a single object. The cup rides on the base of the insulated vessel on the way out and comes off at camp, so there’s one less thing to pack."
               ],
@@ -344,8 +345,8 @@ window.SITE_CONTENT = {
             /* 03 DESIGN DIRECTION (moodboard) - sizes: "xl" (wide) or "md" (portrait) */
             {
               type: "moodboard",
-              label: "Design Direction",
-              title: "Rugged, warm, and quiet.",
+              label: "Design direction",
+              title: "Sage coating and brushed metal",
               text: [
                 "Muted outdoor color, textured finishes that hold up to handling, and honest brushed metal."
               ],
@@ -376,7 +377,7 @@ window.SITE_CONTENT = {
             /* 04 FORM DEVELOPMENT */
             {
               type: "process",
-              label: "Form Development",
+              label: "Form development",
               title: "From sketch to final form",
               text: [],
               steps: [
@@ -403,7 +404,7 @@ window.SITE_CONTENT = {
             /* 05 PRODUCT DETAILS - x / y place each numbered dot, as % across and down the image */
             {
               type: "details",
-              label: "Product Details",
+              label: "Product details",
               title: "Anatomy of the carafe",
               text: [],
               image: { src: "images/hearth-detached.jpg", bg: "#D9D0C5",
@@ -427,8 +428,8 @@ window.SITE_CONTENT = {
             /* 06 NESTING SYSTEM */
             {
               type: "nesting",
-              label: "Nesting System",
-              title: "Packs as one. Serves as two.",
+              label: "Nesting system",
+              title: "How the cup packs and separates",
               text: [
                 "The cup lives on the carafe, so the whole set travels as a single compact piece."
               ],
@@ -449,7 +450,7 @@ window.SITE_CONTENT = {
             /* 07 FINAL DESIGN - each row holds 1 image (full width) or 2 (side by side) */
             {
               type: "gallery",
-              label: "Final Design",
+              label: "Final design",
               title: "Final design",
               text: [],
               rows: [
@@ -495,7 +496,7 @@ window.SITE_CONTENT = {
         description: "A padded utility bag inspired by technical hiking and climbing gear, built to move between the city and the trail.",
         image: "images/nomia-hero.jpg",
         imageFit: "contain",
-        imageBackground: "#F2EEE6",
+        imageBackground: "#F7F4EE",
         imageAlt: "The Nomia Pack: a navy padded bag with braided olive paracord handles, a bungee cord net, and a water bottle in its side pocket",
         link: "",
         caseStudy: {
@@ -517,7 +518,7 @@ window.SITE_CONTENT = {
               { label: "Scope",      value: "Research, Sketching, Patternmaking, Sewing" },
               { label: "Materials",  value: "500D Cordura nylon, polyester, foam padding" }
             ],
-            image: { src: "images/nomia-hero.jpg", fit: "contain", bg: "#F2EEE6",
+            image: { src: "images/nomia-hero.jpg", fit: "contain", bg: "#F7F4EE",
                      alt: "The Nomia Pack: a navy padded bag with braided olive paracord handles, a bungee cord net, and a water bottle in its side pocket" }
           },
 
@@ -526,7 +527,7 @@ window.SITE_CONTENT = {
             {
               type: "lists",
               label: "Inspiration",
-              title: "Gear for the city and the trail.",
+              title: "Borrowed from hiking and climbing gear",
               text: [
                 "Nomia borrows from technical hiking backpacks and climbing equipment to make an everyday bag that carries like outdoor gear."
               ],
@@ -555,8 +556,8 @@ window.SITE_CONTENT = {
             /* 03 MOOD BOARD */
             {
               type: "moodboard",
-              label: "Design Direction",
-              title: "Rugged, practical, and muted.",
+              label: "Design direction",
+              title: "Navy, olive, and charcoal",
               text: [
                 "Reference images of bags, campsites, and trails in the field set the tone: soft but structured carry, external cord details, and earthy outdoor color."
               ],
@@ -586,8 +587,8 @@ window.SITE_CONTENT = {
             /* 04 SKETCHING */
             {
               type: "split",
-              label: "Sketching & Planning",
-              title: "Exploring the silhouette.",
+              label: "Sketching & planning",
+              title: "Exploring the silhouette",
               text: [],
               images: [
                 { src: "images/nomia-sketches.jpg", fit: "contain", bg: "#fff", ratio: "2100 / 1496",
@@ -612,7 +613,7 @@ window.SITE_CONTENT = {
             {
               type: "gallery",
               label: "Materials",
-              title: "Material research.",
+              title: "Material research",
               text: [
                 "Fabric, twill, and cord samples were tested before choosing durable, structured materials for the final bag."
               ],
@@ -631,8 +632,8 @@ window.SITE_CONTENT = {
             /* 06 TECHNICAL DRAWINGS + PATTERN */
             {
               type: "gallery",
-              label: "Technical Drawings",
-              title: "Drawings and pattern.",
+              label: "Technical drawings",
+              title: "Drawings and pattern",
               text: [
                 "Front, side, and top views set the final dimensions: 14.5 in wide, 7.0 in deep, and 12.0 in tall (15.0 in to the top of the handles). They then became a full sewing pattern with ½ in seam allowance."
               ],
@@ -650,7 +651,7 @@ window.SITE_CONTENT = {
             {
               type: "process",
               label: "Process",
-              title: "From mockup to finished bag.",
+              title: "From mockup to finished bag",
               text: [],
               steps: [
                 { title: "Canvas mockups",
@@ -683,8 +684,8 @@ window.SITE_CONTENT = {
             /* 08 KEY FEATURES */
             {
               type: "split",
-              label: "Key Features",
-              title: "Made to carry more.",
+              label: "Key features",
+              title: "Cord net, bottle holder, and two handles",
               text: [],
               reverse: true,
               images: [
@@ -704,8 +705,8 @@ window.SITE_CONTENT = {
             /* 09 BILL OF MATERIALS */
             {
               type: "table",
-              label: "Bill of Materials",
-              title: "What it took to build.",
+              label: "Bill of materials",
+              title: "What it took to build",
               text: [],
               caption: "Bill of materials",
               columns: ["Material", "Qty", "Unit", "Price"],
@@ -724,10 +725,11 @@ window.SITE_CONTENT = {
               total: ["Total", "", "", "$61.69"]
             },
 
-            /* 10 FINAL PHOTOS - placeholders until the photo shoot is done */
+            /* 10 FINAL PHOTOS - hidden until the photo shoot is done. Add the photos, then delete the hidden line. */
             {
+              hidden: true,
               type: "gallery",
-              label: "Final Photos",
+              label: "Final photos",
               title: "Final photos coming soon.",
               text: [
                 "Finished photography of the Nomia Pack is in progress. Check back soon to see the final bag in use."
@@ -791,7 +793,7 @@ window.SITE_CONTENT = {
             /* 03 BRAND RESEARCH */
             {
               type: "gallery",
-              label: "Brand Research",
+              label: "Brand research",
               title: "A small gallery for the moments you’ve captured",
               text: [
                 "Drawing on Polaroid’s visual language, the Pologlow reimagines the relationship between light and memory. This tabletop lamp doesn’t just illuminate a space, it creates a small gallery for the moments you’ve captured. Its design allows you to store and display your Polaroids, while the warm glow intentionally washes over each photo, bringing their colors and stories forward. The result is an interactive display that turns everyday illumination into a way of honoring memories."
@@ -804,7 +806,7 @@ window.SITE_CONTENT = {
             /* 04 SKETCHES - drag the divider: sketch on the left, finished card on the right */
             {
               type: "compare",
-              label: "Sketches & Planning",
+              label: "Sketches & planning",
               title: "Sizing the photo card",
               text: [
                 "Early sketch studies explored the photo frame, rotating mechanism, and compact silhouette, testing how the object could feel tactile, display-ready, and easy to use."
@@ -841,7 +843,7 @@ window.SITE_CONTENT = {
             /* 06 FINAL DESIGN */
             {
               type: "process",
-              label: "Final Design",
+              label: "Final design",
               title: "Built to glow",
               text: [],
               steps: [
@@ -863,7 +865,7 @@ window.SITE_CONTENT = {
             /* 07 KEY FEATURES */
             {
               type: "split",
-              label: "Key Features",
+              label: "Key features",
               title: "Made to be handled",
               text: [],
               images: [
@@ -892,7 +894,7 @@ window.SITE_CONTENT = {
             /* 09 NEXT STEPS - closing section with next project / all works */
             {
               type: "reflection",
-              label: "Next Steps",
+              label: "Next steps",
               title: "Next steps",
               text: [
                 "If taken into mass production, the next step would be resolving the base for injection molding: adding draft angles, internal boss locations for the PCB and weights, and optimizing the rotary spindle for snap-fit assembly to reduce part count.",
@@ -940,8 +942,8 @@ window.SITE_CONTENT = {
             /* 02 ORIGINAL PRODUCT */
             {
               type: "split",
-              label: "Original Product",
-              title: "Mr. Pencil’s Scribble, Write & Read.",
+              label: "Original product",
+              title: "Mr. Pencil’s Scribble, Write & Read",
               text: [
                 "The original toy combines traditional physical controls with a digital touchscreen to create a guided, interactive learning experience. Its core interaction revolves around selecting an activity, using the stylus, and receiving audio and visual feedback.",
                 "8.6 in tall, 7.7 in wide, 14.4 oz. For ages 3+."
@@ -966,7 +968,7 @@ window.SITE_CONTENT = {
             {
               type: "gallery",
               label: "Teardown",
-              title: "Main inner components.",
+              title: "Main inner components",
               text: [
                 "Taking the toy apart revealed a speaker, the main circuit board, smaller boards for the light and the power switch, and a flexible membrane connector running to the keypad circuit."
               ],
@@ -982,13 +984,12 @@ window.SITE_CONTENT = {
             {
               type: "split",
               label: "Changes",
-              title: "Write, speak, and explore.",
+              title: "Write, speak, and explore",
               text: [],
               stack: true,                               // sketch above the colorways
               // text block under the list, beside the colorways image
               note: {
-                label: "Color language",
-                title: "Exploring color language.",
+                title: "Exploring color language",
                 text: [
                   "Color studies tested the redesign in green, yellow, and red-orange colorways.",
                   "The final direction keeps the familiar green body and adds a warm orange screen frame, a yellow-and-pink Mr. Pencil, and a color-coded activity dial, so each mode has its own color."
@@ -1014,7 +1015,7 @@ window.SITE_CONTENT = {
             {
               type: "process",
               label: "Process",
-              title: "From sketch to foam to print.",
+              title: "From sketch to foam to print",
               text: [],
               steps: [
                 { title: "Early sketch",
@@ -1036,8 +1037,8 @@ window.SITE_CONTENT = {
             /* 06 CAD WORK */
             {
               type: "gallery",
-              label: "CAD Work",
-              title: "Modeling the two body panels.",
+              label: "CAD work",
+              title: "Modeling the two body panels",
               text: [
                 "Main tools used: SubD Cylinder, SubD Box, Split, Pipe, BlendSrf, Patch, Sphere, ToNURBS, and Control Point Curve."
               ],
@@ -1059,8 +1060,8 @@ window.SITE_CONTENT = {
             /* 07 FINAL DESIGN - x / y place each numbered dot, as % across and down the image */
             {
               type: "details",
-              label: "Final Design",
-              title: "A friendlier way to learn.",
+              label: "Final design",
+              title: "The redesigned Mr. Pencil",
               text: [ "Tools: Procreate, KeyShot, Vizcom." ],
               image: { src: "images/leapfrog-hero.jpg", bg: "#F2F2EF",
                        alt: "Render of the redesigned LeapFrog toy from the front" },
@@ -1078,7 +1079,7 @@ window.SITE_CONTENT = {
             /* 09 NEXT STEPS */
             {
               type: "lists",
-              label: "Next Steps",
+              label: "Next steps",
               title: "If I were to continue…",
               text: [],
               columns: [
@@ -1098,7 +1099,7 @@ window.SITE_CONTENT = {
             {
               type: "reflection",
               label: "Outcome",
-              title: "Sketch, write, and read.",
+              title: "Sketch, write, and read",
               text: [
                 "The redesign keeps Mr. Pencil’s guided learning but adds a wider screen, an activity dial, forward and back arrows, and a grip shaped for small hands, taken from teardown through foam, CAD, and a working 3D printed model."
               ],
@@ -1109,7 +1110,8 @@ window.SITE_CONTENT = {
         }
       },
       {
-        // slim "coming soon" row inside the CAD Work panel (no image or page). Delete this block to remove it.
+        // slim "coming soon" row inside the CAD Work panel (no image or page). Hidden for now; delete the hidden line to show it.
+        hidden: true,
         title: "More coming soon",
         category: "id",
         subcategory: "CAD Work",
@@ -1214,6 +1216,8 @@ window.SITE_CONTENT = {
         image: "",
         imageAlt: "",
         cover: "edify",                                  // animated cover from js/covers.js (replaces image). Use "" to turn off.
+        featuredImage: "images/edify-prototype.jpg",     // still used in "Selected work" on the home page
+        featuredImageAlt: "Two Edify app screens: the parent home screen and a list of recommended tutors",
         link: "",
 
         /* CASE STUDY PAGE (optional). Delete this whole caseStudy block to turn it off.
@@ -1224,6 +1228,7 @@ window.SITE_CONTENT = {
           layout: "studio",                              // same page structure as HEARTH
           theme: "edify",                                // Edify blue hero title (see style.css)
           titleImage: "images/edify-logo.png",           // logo shown instead of the title text. Use "" for plain text.
+          titleCover: "edify",                           // animated logo (js/covers.js) plays as the title at the top. Use "" for plain text.
           subtitle: "Mobile tutoring platform concept",
           heroImage: "images/edify-cover.jpg",           // e.g. "images/edify-cover.jpg"
           heroImageAlt: "A parent and teen looking at a laptop together",
@@ -1344,7 +1349,6 @@ window.SITE_CONTENT = {
               text: [
                 "Testing showed parents struggled to compare tutors quickly, so I redesigned the search results around what they look for first."
               ],
-              numbered: true,                            // shows 01, 02, ... on each card
               items: [
                 { title: "Personalized recommendations", text: "Recommendations are tailored to each child’s learning needs." },
                 { title: "Match percentage",             text: "Helps parents quickly compare tutor suitability." },
@@ -1817,7 +1821,6 @@ window.SITE_CONTENT = {
       {
         title: "Storage Display Table",
         category: "other",
-        comingSoon: true,                                // shows "Coming soon" over the image and hides the case study. Delete this line to publish it.
         description: "A small table with a display top for plants and an open base that keeps books and sketchbooks within reach.",
         image: "images/table-styled.jpg",
         imageFit: "contain",                             // show the whole photo on the card, not a crop
@@ -1833,7 +1836,7 @@ window.SITE_CONTENT = {
           heroTint: false,
           facts: [
             { label: "Materials", value: "Basswood" },
-            { label: "Course",    value: "Metalworking I" },
+            { label: "Course",    value: "Intro to Furniture" },
             { label: "Year",      value: "2025" }
           ],
           sections: [
@@ -1842,25 +1845,27 @@ window.SITE_CONTENT = {
               label: "Design process",
               title: "From silhouette to finished piece",
               text: [],
-              // Image + text rows, alternating sides. An empty src shows a grey "Add ..." box until the image is added.
+              // Image + text rows, alternating sides. hidden: true keeps a row off the page; add the image to src, then delete the hidden line.
               figures: [
-                { src: "", hint: "Add the initial table sketch",
+                { hidden: true,
+                  src: "", hint: "Add the initial table sketch",
                   alt: "Ink sketch of the table with a plant on top and books below",
-                  title: "01 · Initial direction",
+                  title: "Initial direction",
                   text: "The table’s overall silhouette established the furniture piece as simple, functional, and easy to read." },
                 { images: [
                     { src: "images/table-shop.jpg",  alt: "Workbench with milled boards, legs, and joinery pieces for the table in progress" },
                     { src: "images/table-joint.jpg", alt: "Close-up of a test corner joint for the table frame, dry-fitted on the workbench" }
                   ],
-                  title: "02 · Fabrication",
+                  title: "Fabrication",
                   text: "Parts were milled and the frame joinery was cut and dry-fitted at the workbench before assembly." },
-                { src: "", hint: "Add the detail sketches",
+                { hidden: true,
+                  src: "", hint: "Add the detail sketches",
                   alt: "Detail sketches of the scalloped apron edge and a leg profile",
-                  title: "03 · Detail pass",
+                  title: "Detail pass",
                   text: "Material and edge decisions were refined through smaller views of the table’s touch points." },
                 { src: "images/table-finished.jpg",
                   alt: "The finished table on its own, showing the inset top panel, scalloped apron, and notched legs",
-                  title: "04 · Final read",
+                  title: "Final read",
                   text: "The finished piece balances sturdy construction with a clean furniture profile." }
               ]
             },

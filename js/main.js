@@ -124,6 +124,13 @@
   var labelFor = {};
   W.categories.forEach(function (c) { labelFor[c.id] = c.label; });
 
+  // hidden: true in content.js keeps a project, case-study section, or image row in the file but off the site
+  function shown(x) { return !x.hidden; }
+  W.projects = W.projects.filter(shown);
+  W.projects.forEach(function (p) {
+    if (p.caseStudy && p.caseStudy.sections) p.caseStudy.sections = p.caseStudy.sections.filter(shown);
+  });
+
   var subHeads = [];   // grey panels like "CAD Work" that group projects within a category
   var subGroup = null;
   var cards = W.projects.map(function (p, idx) {
@@ -233,7 +240,7 @@
     all.href = "#works";
     head.appendChild(all);
     box.appendChild(head);
-    var grid = make("div", "featured-grid");
+    var grid = make("div", "featured-grid n" + picks.length);
     picks.forEach(function (p, i) {
       var a = make("a", "feat" + (i === 0 ? " lead" : ""));
       a.href = "#works/" + p.caseStudy.id;
@@ -243,7 +250,8 @@
         if (p.imageBackground) frame.style.background = p.imageBackground;
       }
       var img = make("img");
-      img.src = p.image; img.alt = p.imageAlt || p.title; img.loading = i === 0 ? "eager" : "lazy";
+      // featuredImage: optional still for this home grid (e.g. for cards that use an animated cover)
+      img.src = p.featuredImage || p.image; img.alt = p.featuredImageAlt || p.imageAlt || p.title; img.loading = i === 0 ? "eager" : "lazy";
       if (p.imagePosition) img.style.objectPosition = p.imagePosition;
       frame.appendChild(img);
       a.appendChild(frame);
@@ -463,7 +471,7 @@
     if (s.figures) {
       // image + explanation rows, alternating sides
       var rows = make("div", "cs-figures");
-      s.figures.forEach(function (f) {
+      s.figures.filter(shown).forEach(function (f) {
         var row = make("div", "fig-row"), fig = make("figure", "fig-img" + (f.fit ? " " + f.fit : "")), txt = make("div", "fig-text");
         // one image (src) or several side by side (images: [{src, alt}])
         var pics = f.images || [{ src: f.src, alt: f.alt }];
@@ -638,12 +646,11 @@
         sec.appendChild(row);
       }
     }
-    // numbered goals in outlined boxes, beside the section text
+    // goals in outlined boxes, beside the section text
     if (s.type === "goals") {
       var gl = make("ol", "cs-goals");
       (s.goals || []).forEach(function (g, i) {
         var li = make("li"), txt = make("div");
-        li.appendChild(make("span", "goal-num", (i < 9 ? "0" : "") + (i + 1)));
         txt.appendChild(make("h3", null, g.title));
         if (g.text) txt.appendChild(make("p", null, g.text));
         li.appendChild(txt);
@@ -728,8 +735,9 @@
     if (c.duration) intro.appendChild(make("p", "ed-duration", "Duration: " + c.duration));
     var facts = make("dl", "cs-facts");
     (c.facts || []).forEach(function (f) {
+      if (!f.value) return;   // blank facts stay off the page
       facts.appendChild(make("dt", null, f.label));
-      facts.appendChild(textOr("dd", f.value, "Add"));
+      facts.appendChild(make("dd", null, f.value));
     });
     intro.appendChild(facts);
     hero.appendChild(intro);
@@ -844,16 +852,11 @@
   }
 
   function two(n) { return (n < 10 ? "0" : "") + n; }
-  function stTag(num, label) {
-    var t = make("p", "st-tag");
-    t.appendChild(make("span", "st-num", num));
-    t.appendChild(document.createTextNode(label));
-    return t;
-  }
-  // section heading: number + label on the left, title and short intro on the right
-  function stHead(num, s) {
+  function stTag(label) { return make("p", "st-tag", label); }
+  // section heading: label on the left, title and short intro on the right
+  function stHead(s) {
     var head = make("div", "st-head");
-    head.appendChild(stTag(num, s.label));
+    head.appendChild(stTag(s.label));
     var main = make("div", "st-head-main");
     if (s.title) main.appendChild(make("h2", null, s.title));
     (s.text || []).forEach(function (t) { main.appendChild(make("p", null, t)); });
@@ -977,24 +980,26 @@
       anim.onfinish = function () { show(); lf.remove(); busy = false; };
       label();
     }
+    var touched = false;                                   // the reader has turned a page themselves
+    function user(dir) { touched = true; go(dir); }
 
-    prev.addEventListener("click", function () { go(-1); });
-    next.addEventListener("click", function () { go(1); });
+    prev.addEventListener("click", function () { user(-1); });
+    next.addEventListener("click", function () { user(1); });
     // click/tap a side of the book to turn that way
     book.addEventListener("click", function (e) {
       var r = book.getBoundingClientRect();
-      go(e.clientX - r.left < r.width / 2 ? -1 : 1);
+      user(e.clientX - r.left < r.width / 2 ? -1 : 1);
     });
     wrap.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { go(1); e.preventDefault(); }
-      else if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); }
+      if (e.key === "ArrowRight") { user(1); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { user(-1); e.preventDefault(); }
     });
     var sx = null;
     book.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
     book.addEventListener("touchend", function (e) {
       if (sx == null) return;
       var dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 40) user(dx < 0 ? 1 : -1);
     });
     full.addEventListener("click", function () {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -1010,6 +1015,28 @@
     if (narrow.addEventListener) narrow.addEventListener("change", remode); else narrow.addListener(remode);
 
     build(); shape(); show();
+
+    // Hint that the book is interactive: the first time it scrolls into view, it turns one page by itself.
+    // Skipped with reduced motion, or if the reader has already turned a page. Turn off with autoTurn: false.
+    if (s.autoTurn !== false && !stillMotion && "IntersectionObserver" in window) {
+      var hintTimer = null, seen = false;
+      // the section fades in (0.9s) when it reaches the screen: only turn once that has finished
+      function shown() { var sec = wrap.closest(".rv"); return !sec || sec.classList.contains("in"); }
+      function hint() {
+        if (!seen) { hintTimer = null; return; }
+        if (!shown()) { hintTimer = setTimeout(hint, 150); return; }
+        hintTimer = setTimeout(function () {
+          if (!seen) { hintTimer = null; return; }       // scrolled away in the meantime: wait for the next visit
+          io.disconnect();
+          if (!touched && at === 0 && !document.hidden) go(1);
+        }, 1000);
+      }
+      var io = new IntersectionObserver(function (entries) {
+        seen = entries[0].intersectionRatio >= 0.6;
+        if (seen && !hintTimer) hint();
+      }, { threshold: [0, 0.6] });
+      io.observe(book);
+    }
     return wrap;
   }
 
@@ -1028,7 +1055,7 @@
     var hero = make("section", "st-hero" + (H.layout === "embed" ? " embed" : ""));   // embed: tall photo beside the text, title running over it
     hero.id = "st-01";
     var top = make("div", "st-hero-top");
-    top.appendChild(stTag("01", H.kicker || labelFor[p.category] || ""));
+    top.appendChild(stTag(H.kicker || labelFor[p.category] || ""));
     if (H.year) top.appendChild(make("p", "st-year", H.year));
     hero.appendChild(top);
     if (H.note) {
@@ -1038,7 +1065,16 @@
       note.appendChild(document.createTextNode(H.note));
       hero.appendChild(note);
     }
-    hero.appendChild(make("h1", "st-title", H.title || p.title));
+    // titleCover: the project's animated cover logo (js/covers.js) plays in place of the title text
+    var tCover = (H.titleCover || c.titleCover) && window.SITE_COVERS && window.SITE_COVERS[H.titleCover || c.titleCover];
+    if (tCover) {
+      var th1 = make("h1", "st-title st-title-cover");
+      // crop the card's tall frame down to the logo itself (overflow stays visible so pieces fly in from outside)
+      th1.innerHTML = tCover.replace(/viewBox="[^"]*"/, 'viewBox="' + (H.titleCoverViewBox || c.titleCoverViewBox || "0 0 1080 370") + '"')
+                            .replace(/aria-label="[^"]*"/, 'aria-label="' + (H.title || p.title) + '"');
+      hero.appendChild(th1);
+      animateCover(th1.firstElementChild, th1);
+    } else hero.appendChild(make("h1", "st-title", H.title || p.title));
     // subtitleUnderTitle: subtitle sits right under the big title instead of with the description
     if (H.subtitle && H.subtitleUnderTitle) hero.appendChild(make("p", "st-sub st-sub-top", H.subtitle));
     var body = make("div", "st-hero-body"), txt = make("div", "st-hero-text");
@@ -1047,6 +1083,7 @@
     body.appendChild(txt);
     var meta = make("dl", "st-meta");
     (H.meta || []).forEach(function (m) {
+      if (!m.value) return;
       var row = make("div");
       row.appendChild(make("dt", null, m.label));
       row.appendChild(make("dd", null, m.value));
@@ -1061,7 +1098,6 @@
     secs.forEach(function (s, i) {
       var b = make("button");
       b.type = "button";
-      b.appendChild(make("span", null, two(i + 2)));
       b.appendChild(document.createTextNode(s.label));
       b.addEventListener("click", function () {
         $("st-" + two(i + 2)).scrollIntoView({ behavior: stillMotion ? "auto" : "smooth", block: "start" });
@@ -1088,7 +1124,7 @@
           sec.appendChild(bg);
         }
         var inner = make("div", "st-refl-inner");
-        inner.appendChild(stHead(num, { label: s.label, title: s.title }));
+        inner.appendChild(stHead({ label: s.label, title: s.title }));
         var cols = make("div", "st-refl-body");
         (s.text || []).forEach(function (t) { cols.appendChild(make("p", null, t)); });
         inner.appendChild(cols);
@@ -1118,7 +1154,7 @@
         var grid = make("div", "st-closing-grid");
         grid.appendChild(stPicture(s.image, "st-closing-img"));
         var side = make("div", "st-closing-text");
-        side.appendChild(stTag(num, s.label));
+        side.appendChild(stTag(s.label));
         side.appendChild(make("h2", "st-closing-title", s.title || p.title));
         (s.text || []).forEach(function (t) { side.appendChild(make("p", null, t)); });
         // next project + back to all works
@@ -1145,7 +1181,7 @@
         return;
       }
 
-      sec.appendChild(stHead(num, s));
+      sec.appendChild(stHead(s));
 
       // Section types the studio layout has no design for (carousel, compare slider, hotspots, research, cards...)
       // use the standard builder for their content, under the studio heading, restyled by .st-legacy in style.css.
@@ -1178,7 +1214,6 @@
           var art = make("article", "st-feature");
           art.appendChild(stPicture(ft.image));
           var h3 = make("h3");
-          h3.appendChild(make("span", "st-fnum", two(j + 1)));
           h3.appendChild(document.createTextNode(ft.title));
           art.appendChild(h3);
           art.appendChild(make("p", null, ft.text));
@@ -1190,7 +1225,7 @@
       if (s.type === "moodboard") {
         var mood = make("div", "st-mood" + (s.collage ? " st-collage" : ""));
         (s.items || []).forEach(function (it, j) {
-          it.fig = it.fig || "Fig. " + num + "." + (j + 1);
+          it.fig = it.fig || "Fig. " + (j + 1);
           var pic = stPicture(it, "m-" + (it.size || "md"));
           if (s.collage && it.at) {
             // at: [first column, last column + 1, first row, last row + 1] on a 12-column grid
@@ -1372,7 +1407,6 @@
         var ol2 = make("ol");
         (s.list || []).forEach(function (it, j) {
           var li = make("li");
-          li.appendChild(make("span", "n", two(j + 1)));
           if (it && typeof it === "object") {
             // { b: "Bold lead", t: "Explanation" }
             var itx = make("span");
@@ -1522,8 +1556,9 @@
     if (c.subtitle) intro.appendChild(make("p", "lede", c.subtitle));
     var facts = make("dl", "cs-facts");
     (c.facts || []).forEach(function (f) {
+      if (!f.value) return;   // blank facts stay off the page
       facts.appendChild(make("dt", null, f.label));
-      facts.appendChild(textOr("dd", f.value, "Add"));
+      facts.appendChild(make("dd", null, f.value));
     });
     intro.appendChild(facts);
     hero.appendChild(intro);
