@@ -35,6 +35,9 @@
     img.src = src;
   }
 
+  // true when the visitor's device asks for less motion
+  function calm() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
   /* ----- header, nav, footer ----- */
   document.title = S.name + (S.role ? " — " + S.role : "");
   $("logo").src = S.logo;
@@ -50,6 +53,25 @@
     $("nav").appendChild(b);
     return b;
   });
+
+  // the line under the current page's button; it slides across when the page changes
+  var navLine = make("span", "nav-line");
+  navLine.setAttribute("aria-hidden", "true");
+  $("nav").appendChild(navLine);
+  function moveNavLine(slide) {
+    var b = $("nav").querySelector('[aria-current="page"]');
+    if (!b) return;
+    var pad = parseFloat(getComputedStyle(b).paddingLeft);
+    navLine.style.transition = slide ? "" : "none";
+    navLine.style.transform = "translateX(" + (b.offsetLeft + pad) + "px) scaleX(" + (b.offsetWidth - pad * 2) / 100 + ")";
+    if (!slide) { navLine.getBoundingClientRect(); navLine.style.transition = ""; }
+  }
+  // keep it lined up when the font arrives or the window changes size
+  window.addEventListener("resize", function () { moveNavLine(false); });
+  if ("ResizeObserver" in window) {
+    var navSize = new ResizeObserver(function () { moveNavLine(false); });
+    navButtons.forEach(function (b) { navSize.observe(b); });
+  }
 
   /* ----- home ----- */
   var H = S.home;
@@ -797,23 +819,76 @@
   }
   var stillMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // full-size image viewer
-  var lightbox;
-  function openLightbox(src, alt) {
+  // full-size image viewer: the photo grows out of its spot on the page (thumb) and shrinks back when closed
+  var lightbox, lbThumb, lbClosing;
+  var LB_EASE = "cubic-bezier(.2,.7,.2,1)";
+  // where the enlarged photo has to start so it lines up exactly with the (often cropped) one on the page
+  function thumbPose(thumb, big) {
+    if (!thumb || !thumb.isConnected || !thumb.naturalWidth) return null;
+    var box = thumb.getBoundingClientRect(), frame = thumb.parentNode.getBoundingClientRect(), end = big.getBoundingClientRect();
+    if (!box.width || !end.width || frame.bottom < 0 || frame.top > window.innerHeight) return null;
+    var css = getComputedStyle(thumb), ratio = thumb.naturalWidth / thumb.naturalHeight;
+    var w = box.width, h = box.height;
+    if (css.objectFit === "cover") { w = Math.max(box.width, box.height * ratio); h = w / ratio; }
+    else if (css.objectFit === "contain") { w = Math.min(box.width, box.height * ratio); h = w / ratio; }
+    var pos = css.objectPosition.split(" ").map(function (v) { return /%$/.test(v) ? parseFloat(v) / 100 : 0.5; });
+    var x = box.left + (box.width - w) * pos[0], y = box.top + (box.height - h) * pos[1], k = w / end.width;
+    function cut(v) { return Math.max(0, v / k) + "px"; }
+    return {
+      transformOrigin: "0 0",
+      transform: "translate(" + (x - end.left) + "px," + (y - end.top) + "px) scale(" + k + ")",
+      clipPath: "inset(" + [cut(frame.top - y), cut(x + w - frame.right), cut(y + h - frame.bottom), cut(frame.left - x)].join(" ") + ")"
+    };
+  }
+  var LB_OPEN = { transformOrigin: "0 0", transform: "none", clipPath: "inset(0px 0px 0px 0px)" };
+  function closeLightbox() {
+    if (lbClosing) return;
+    var big = lightbox.querySelector("img"), pose = calm() || !big.animate ? null : thumbPose(lbThumb, big);
+    if (!pose) { lightbox.close(); return; }
+    lbClosing = true;
+    lightbox.classList.add("closing");
+    big.animate([LB_OPEN, pose], { duration: 260, easing: LB_EASE, fill: "forwards" });
+    setTimeout(function () { lightbox.close(); }, 250);
+  }
+  function openLightbox(src, alt, thumb) {
     if (!lightbox) {
       lightbox = make("dialog", "st-lightbox");
       lightbox.setAttribute("aria-label", "Enlarged image");
       var x = make("button", "close", "×");
       x.type = "button"; x.setAttribute("aria-label", "Close");
-      x.addEventListener("click", function () { lightbox.close(); });
+      x.addEventListener("click", closeLightbox);
       lightbox.appendChild(x);
       lightbox.appendChild(make("img"));
-      lightbox.addEventListener("click", function (e) { if (e.target === lightbox) lightbox.close(); });
+      lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+      lightbox.addEventListener("cancel", function (e) { e.preventDefault(); closeLightbox(); });   // Esc
+      lightbox.addEventListener("close", function () {
+        lbClosing = false;
+        lightbox.classList.remove("closing");
+        var i = lightbox.querySelector("img");
+        if (i.getAnimations) i.getAnimations().forEach(function (a) { a.cancel(); });
+      });
       document.body.appendChild(lightbox);
     }
     var big = lightbox.querySelector("img");
-    big.src = src; big.alt = alt || "";
+    lbThumb = thumb;
+    big.alt = alt || "";
+    if (thumb && thumb.complete && thumb.naturalWidth) {
+      // start with the copy already on the page, then swap in the original once it has arrived
+      big.style.setProperty("--w", (PHOTOS[src] ? PHOTOS[src][0] : thumb.naturalWidth) + "px");
+      big.style.setProperty("--r", thumb.naturalWidth / thumb.naturalHeight);
+      big.classList.add("sized");
+      big.src = thumb.currentSrc || thumb.src;
+      var full = new Image();
+      full.src = src;
+      var swap = function () { if (lbThumb === thumb) big.src = src; };
+      if (full.decode) full.decode().then(swap, swap); else full.onload = swap;
+    } else {
+      big.classList.remove("sized");
+      big.src = src;
+    }
     lightbox.showModal();
+    var pose = calm() || !big.animate ? null : thumbPose(thumb, big);
+    if (pose) big.animate([pose, LB_OPEN], { duration: 420, easing: LB_EASE });
   }
 
   // zoom into one spot of a photo: the point at focus (x%, y%) sits in the middle of the frame
@@ -861,9 +936,9 @@
       frame.tabIndex = 0;
       frame.setAttribute("role", "button");
       frame.setAttribute("aria-label", "Enlarge image" + (im.alt ? ": " + im.alt : ""));
-      frame.addEventListener("click", function () { openLightbox(im.src, im.alt); });
+      frame.addEventListener("click", function () { openLightbox(im.src, im.alt, img); });
       frame.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(im.src, im.alt); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(im.src, im.alt, img); }
       });
     }
     if (im.ratio) frame.style.aspectRatio = im.ratio;
@@ -1644,7 +1719,7 @@
 
   /* ----- page switching (uses the URL #home / #works / #works/<id> so Back works) ----- */
   var baseTitle = document.title;
-  function show() {
+  function show(slide) {
     var parts = location.hash.replace("#", "").split("/");
     var page = parts[0] === "works" ? "works" : "home";
     var project = page === "works" && caseById[parts[1]];
@@ -1659,14 +1734,82 @@
       if (b.dataset.page === page) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
+    moveNavLine(slide);
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", function () {
-    show();
+  function goTo() {
+    show(!calm());
     // move keyboard and screen reader focus to the new page's title
     var title = document.querySelector("main > :not([hidden]) h1") || $("main");
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
+  }
+
+  /* Page change: a project's photo grows from its card into the case study while the
+     rest of the page fades. Other page changes only fade. Browsers without view transitions, and reduced motion, just switch. */
+  var morphing = [];
+  function clearMorph() {
+    morphing.forEach(function (el) { el.style.viewTransitionName = ""; });
+    morphing = [];
+  }
+  function tagMorph(img) {
+    // only photos that have loaded and are on screen, so nothing flies in from off the page
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    var el = img.closest(".feat-frame, .st-frame, .thumb") || img, r = el.getBoundingClientRect();
+    if (!r.height || r.bottom < 80 || r.top > window.innerHeight * 0.92) return false;
+    el.style.viewTransitionName = "project-photo";
+    morphing.push(el);
+    return true;
+  }
+  function cardPhoto(id) {
+    var link = id && document.querySelector('main > :not([hidden]) :is(.feat, .work .more)[href="#works/' + id + '"]');
+    return link && (link.closest(".feat, .work")).querySelector(".feat-frame img, .thumb > img");
+  }
+  function heroPhoto() { return $("page-case").querySelector(".st-hero-img img, .ed-photo, .cs-hero .cs-img img"); }
+  function pageId() { var id = location.hash.split("/")[1]; return caseById[id] ? id : ""; }
+
+  // load a case study's top photo as soon as someone points at its card
+  function warm(p) {
+    var c = p.caseStudy, src = c.hero ? c.hero.image && c.hero.image.src : c.heroImage;
+    if (!src || p.warmed) return;
+    p.warmed = new Image();
+    if (c.layout === "editorial") p.warmed.src = photoUrl(src);
+    else setPhoto(p.warmed, src, c.layout === "studio" ? "100vw" : "");
+  }
+  document.querySelectorAll(".feat, .work").forEach(function (card) {
+    var link = card.matches("a") ? card : card.querySelector("a.more");
+    var p = link && caseById[(link.getAttribute("href") || "").split("/")[1]];
+    if (!p) return;
+    ["pointerenter", "touchstart", "focusin"].forEach(function (ev) {
+      card.addEventListener(ev, function () { warm(p); }, { passive: true });
+    });
+  });
+
+  var lastId = pageId();
+  window.addEventListener("hashchange", function () {
+    var from = lastId, to = pageId();
+    lastId = to;
+    if (!document.startViewTransition || calm() || document.hidden) { clearMorph(); goTo(); return; }
+    clearMorph();
+    var tagged = !from && tagMorph(cardPhoto(to));
+    document.documentElement.classList.toggle("morph-multiply", !!to && caseById[to].caseStudy.layout === "editorial");
+    var vt = document.startViewTransition(function () {
+      clearMorph();
+      goTo();
+      if (!tagged) return;
+      var img = heroPhoto();
+      if (!img) return;
+      img.loading = "eager";
+      // give the photo a moment to load; if it is slow, the page simply fades instead
+      return new Promise(function (done) {
+        if (img.complete && img.naturalWidth) { done(); return; }
+        img.addEventListener("load", done);
+        setTimeout(done, 350);
+      }).then(function () { if (lastId === to) tagMorph(img); });
+    });
+    function ignore() {}
+    vt.ready.catch(ignore);   // rejected when a quick second click skips the animation
+    vt.finished.catch(ignore).then(function () { if (lastId === to) clearMorph(); });
   });
   // the URL hash picks the page, so the skip link moves focus itself instead of changing the hash
   $("skipLink").addEventListener("click", function (e) {
@@ -1674,5 +1817,5 @@
     $("main").focus({ preventScroll: true });
     $("main").scrollIntoView();
   });
-  show();
+  show(false);
 })();
