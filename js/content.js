@@ -32,7 +32,7 @@ window.SITE_CONTENT = {
       "+ UX/UI designer",
       "I make things, take them apart, and figure out how they could work better."
     ],
-    portrait: "images/portrait.jpg",
+    portrait: "images/portrait-color.jpg",
     portraitAlt: "Portrait of Logan Mims",
     intro: "",
     backgroundSketches: "images/sketches-bg-lines-red.png",   // faded drawings behind the headline (red test). Gray version: "images/sketches-bg-lines.png". Use "" for none.

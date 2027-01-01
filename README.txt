@@ -43,7 +43,7 @@ COMMON EDITS (all in js/content.js)
     Delete its whole block, from { to }, including the comma.
 
   Change the photo or logo
-    Replace images/portrait.jpg or images/logo.png with a new file of the same
+    Replace images/portrait-color.jpg or images/logo.png with a new file of the same
     name, or change the path in content.js.
 
   Replace a project photo
